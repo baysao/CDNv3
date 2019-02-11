@@ -1,0 +1,23 @@
+{"customerid":"abcxyz",
+"action":"overwrite/append/delete",
+"masterplaylistname":"index.m3u8",
+"streams":[
+	{
+		"name":"a@720",
+		"width":1280,
+		"height":720,
+		"bitrate":1000000
+	},
+	{
+		"name":"a@1080",
+		"width":1920,
+		"height":1080,
+		"bitrate":3000000
+	},
+	{
+		"name":"a@360",
+		"width":640,
+		"height":360,
+		"bitrate":3000000
+	}
+]}

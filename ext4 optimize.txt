@@ -1,0 +1,6 @@
+mkfs.ext4 /dev/sd<>
+tune2fs
+tune2fs -o journal_data_writeback
+tune2fs -O ^has_journal
+tune2fs -o discard 
+tune2fs -O dir_index

@@ -1,0 +1,36 @@
+1. mỗi khách hàng có thể có 1 hoặc nhiều entrypoint tùy thuộc vào nhu cầu khách hàng. trong trường hợp có 1 entrypoint thì application của RTMP sẽ là ID của khách hàng
+2. entrypoint RTMP: rtmp://vt.ingest.cdn.example.com/abcxyz/a@360?u=xxx&p=yyyy
+	- vt.ingest.cdn.example.com: domain trỏ đến dịch vụ liveGW bao gồm
+		+ vt: chỉ định vị trí đặt livegw vì trong hệ thống mạng CDN sẽ có nhiều livegw ở các nơi
+		+ ingest.cdn.example.com: domain cố định
+	- abcxyz: đây là ID khách hàng cũng là application name cho RTMP push
+	- a@360: tên stream bắn lên, bao gồm 3 thành phần
+		+ a: tên stream thật sự (streamName)
+		+ 360: string bất kì để định danh cho stream bắn (streamNote)
+		+ @: phần để phan biệt tên kênh và định danh
+	- param URL: bao gồm 2 phần
+		+ u: username được cung cấp bởi CDN
+		+ p: password được cung cấp bởi CDN
+3. tính năng của dịch vụ
+	- dịch vụ sẽ có các tiêu chí ràng buộc như sau:
+		+ trust IP list: danh sách các IP được phép bắn đến hệ thống
+		+ Channel: danh sách các kênh đã khai báo trong hệ thống
+		+ u: username
+		+ p: password
+	- hệ thống sẽ tự tạo ra các kênh ABR (HLS) đối với các stream có cùng streamName (khác streamNote) ngay khi nhận được stream. các thông tin của stream như resolution và bitrate sẽ được tự động nhận mà không cần bất kì khai báo nào thêm
+	- khi stream của bất kì profile nào bị mất tín hiệu thì ABR cũng sẽ bị xóa khỏi playlist ABR ngay lập tức
+4. link output HLS
+	- http://livegw1.vt.cdn.example.com/abcxyz/a/index.m3u8
+	- cho dù có push 1 kênh hay nhiều kênh thì link stream HLS vẫn như nhau, chỉ khác nhau là index.m3u8 sẽ bao gồm bao nhiêu profile bên trong
+5. các tính năng hệ thống
+	- monitor realtime các kênh đang nhận với các thông số:
+		+ có đang nhận tín hiệu hay không
+		+ bitrate realtime
+		+ bitrate trung bình trong 30s
+		+ bitrate trung bình trong 60s
+		+ media metadata
+			+ Video resolution
+			+ Audio, video codec
+			+ sound sample rate
+			+ etc.
+	- API Create/Add/Remove ABR Stream cho channel của bất kì khách hàng nào

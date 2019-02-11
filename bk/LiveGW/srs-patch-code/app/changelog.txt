@@ -1,0 +1,10 @@
+v1: them các tính năng
+	- hổ trợ xuất thêm resolution trong api stat stream
+	- hổ trợ đọc thêm thuộc tính ?vhost=[app] trong directive forwarder
+	- thêm biến [realstream], chỉ lấy phần trước dấu @ ở stream name, ví dụ: a@720 -> a
+v1.1: thêm các tính năng
+	- hổ trợ xuất thêm các nội dung sau vào stat stream
+		- content-bitrate (cố định)
+		- audio bitrate (cố định)
+		- video bitrate (cố định)
+		- kbps realtime

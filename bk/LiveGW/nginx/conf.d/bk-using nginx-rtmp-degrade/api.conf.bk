@@ -1,0 +1,37 @@
+server{
+	listen 9999;
+	lua_code_cache off;
+	access_log logs/api.log;
+	error_log  logs/error.log debug;
+	set_by_lua_block $id {
+		if ngx.var.arg_tcurl then
+		local id,err=ngx.re.match(ngx.var.arg_tcurl,".*\\.(.*)\\.vcdn\\.com\\.vn.*")
+		if id then
+			return id[1]
+		end
+		end
+		return ""
+	}
+	location /auth {
+		rewrite_by_lua_file conf/conf.d/gateway/$id/rtmpauth.lua;
+	}
+	
+	location /redirect {
+		rewrite ^.*$ $id? permanent;
+	}
+	
+	location /abrbuilder {
+		rewrite_by_lua_file conf/conf.d/abrbuilder.lua;
+	}
+}
+
+server {
+	listen 80;
+	location / {
+		root /tmp;
+		add_header Access-Control-Allow-Headers '*';
+		add_header Access-Control-Expose-Headers 'Server,range,Content-Length,Content-Range';
+		add_header Access-Control-Allow-Methods 'GET, HEAD, OPTIONS';
+		add_header Access-Control-Allow-Origin '*';
+	}
+}

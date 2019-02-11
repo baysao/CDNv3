@@ -1,0 +1,22 @@
+---Maximize all adapter buffers and descriptors 
+ethtool -g eth0 ## check
+ethtool -G eth0 rx 4096 tx 4096 ## set
+
+---nâng queuelength của card mạng lên 40000
+/sbin/ifconfig eth1 txqueuelen 40000
+
+---linux-tcp-tuning
+https://www.cyberciti.biz/faq/linux-tcp-tuning/
+http://datatag.web.cern.ch/datatag/howto/tcp.html
+
+--- build google BBR
+https://www.cyberciti.biz/cloud-computing/increase-your-linux-server-internet-speed-with-tcp-bbr-congestion-control/
+https://www.vultr.com/docs/how-to-deploy-google-bbr-on-centos-7
+
+--- fast open
+https://designhost.gr/topic/799-enabling-tcp-fast-open-for-nginx-on-centos-7/
+
+--- IRQ Tuning cho card Mạng. lấy 12 core dành riêng cho card mạng
+https://greenhost.nl/2013/04/10/multi-queue-network-interfaces-with-smp-on-linux/
+
+--- Nginx Affinity 12 số CPU (không chạy card mạng) để chạy rieng cho nginx
