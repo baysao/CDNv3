@@ -1,0 +1,307 @@
+{
+  "status": "ok",
+  "errors": [],
+  "config": [
+    {
+      "status": "ok",
+      "errors": [],
+      "parsed": [
+        {
+          "line": 3,
+          "args": [
+            "vodpackagingcache",
+            "1m"
+          ],
+          "directive": "lua_shared_dict"
+        },
+        {
+          "line": 4,
+          "args": [],
+          "block": [
+            {
+              "line": 6,
+              "args": [
+                "80"
+              ],
+              "directive": "listen"
+            },
+            {
+              "line": 7,
+              "args": [
+                "logs/edge.log",
+                "ranger_cache"
+              ],
+              "directive": "access_log"
+            },
+            {
+              "line": 8,
+              "args": [
+                "vodpackagingabcxyz.cdn.example.com"
+              ],
+              "directive": "server_name"
+            },
+            {
+              "line": 9,
+              "args": [
+                "on"
+              ],
+              "directive": "lua_check_client_abort"
+            },
+            {
+              "line": 10,
+              "args": [
+                "off"
+              ],
+              "directive": "server_tokens"
+            },
+            {
+              "line": 11,
+              "args": [
+                "1s"
+              ],
+              "directive": "resolver_timeout"
+            },
+            {
+              "line": 13,
+              "args": [
+                "/"
+              ],
+              "block": [
+                {
+                  "line": 15,
+                  "args": [
+                    "$aka_origin_scheme",
+                    ""
+                  ],
+                  "directive": "set"
+                },
+                {
+                  "line": 16,
+                  "args": [
+                    "$aka_origin_host",
+                    ""
+                  ],
+                  "directive": "set"
+                },
+                {
+                  "line": 17,
+                  "args": [
+                    "$aka_origin_host_header",
+                    ""
+                  ],
+                  "directive": "set"
+                },
+                {
+                  "line": 18,
+                  "args": [
+                    "$aka_cache_ttl_seconds",
+                    ""
+                  ],
+                  "directive": "set"
+                },
+                {
+                  "line": 20,
+                  "args": [
+                    "$aka_origin_url",
+                    ""
+                  ],
+                  "directive": "set"
+                },
+                {
+                  "line": 21,
+                  "args": [
+                    "$aka_deny_reason",
+                    ""
+                  ],
+                  "directive": "set"
+                },
+                {
+                  "line": 22,
+                  "args": [
+                    "$aka_redirect_location",
+                    ""
+                  ],
+                  "directive": "set"
+                },
+                {
+                  "line": 23,
+                  "args": [
+                    "$aka_redirect_code",
+                    ""
+                  ],
+                  "directive": "set"
+                },
+                {
+                  "line": 24,
+                  "args": [
+                    "$aka_gzip",
+                    "off"
+                  ],
+                  "directive": "set"
+                },
+                {
+                  "line": 25,
+                  "args": [
+                    "$aka_url_param",
+                    ""
+                  ],
+                  "directive": "set"
+                },
+                {
+                  "line": 26,
+                  "args": [
+                    "$originhost",
+                    "origin-vodpackagingabcxyz.cdn.example.com"
+                  ],
+                  "directive": "set"
+                },
+                {
+                  "line": 30,
+                  "args": [
+                    "conf/conf.d.edge/customer/abcxyz/vodpackagingabcxyz.cdn.example.com/rules.lua"
+                  ],
+                  "directive": "rewrite_by_lua_file"
+                },
+                {
+                  "line": 33,
+                  "args": [
+                    "Host",
+                    "$originhost"
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 34,
+                  "args": [
+                    "aka-url-param",
+                    "$aka_url_param"
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 35,
+                  "args": [
+                    "X-Forwarded-For",
+                    "$remote_addr"
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 36,
+                  "args": [
+                    "SBD-Client-IP",
+                    "$remote_addr"
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 37,
+                  "args": [
+                    "aka-origin-scheme",
+                    "$aka_origin_scheme"
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 38,
+                  "args": [
+                    "aka-origin-host",
+                    "$aka_origin_host"
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 39,
+                  "args": [
+                    "aka-origin-host-header",
+                    "$aka_origin_host_header"
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 40,
+                  "args": [
+                    "aka-cache-ttl-seconds",
+                    "$aka_cache_ttl_seconds"
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 41,
+                  "args": [
+                    "If-Range",
+                    "$http_if_range"
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 42,
+                  "args": [
+                    "If-None-Match",
+                    ""
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 43,
+                  "args": [
+                    "If-Modified-Since",
+                    ""
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 44,
+                  "args": [
+                    "vodpackaging",
+                    "1"
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 47,
+                  "args": [
+                    "X-Request-time",
+                    "$request_time"
+                  ],
+                  "directive": "add_header"
+                },
+                {
+                  "line": 52,
+                  "args": [
+                    "$http_cache_version$request_method$originhost$aka_origin_url$aka_url_param"
+                  ],
+                  "directive": "proxy_cache_key"
+                },
+                {
+                  "line": 53,
+                  "args": [
+                    "http_vod"
+                  ],
+                  "directive": "proxy_cache"
+                },
+                {
+                  "line": 56,
+                  "args": [
+                    "http://edge-cache-sharing-8080/$aka_origin_url"
+                  ],
+                  "directive": "proxy_pass"
+                },
+                {
+                  "line": 59,
+                  "args": [
+                    "conf/conf.d.edge/headerfilter.lua"
+                  ],
+                  "directive": "header_filter_by_lua_file"
+                }
+              ],
+              "directive": "location"
+            }
+          ],
+          "directive": "server"
+        }
+      ],
+      "file": "vodpackagingabcxyz.cdn.example.com.conf"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "errors": [],
+  "config": [
+    {
+      "status": "ok",
+      "errors": [],
+      "parsed": [
+        {
+          "line": 3,
+          "args": [],
+          "directive": "server",
+          "block": [
+            {
+              "line": 4,
+              "args": [
+                "8888"
+              ],
+              "directive": "listen"
+            },
+            {
+              "line": 5,
+              "args": [
+                "origin-liveabcxyz.cdn.example.com",
+                "abc.com",
+                "123.vn"
+              ],
+              "directive": "server_name"
+            },
+            {
+              "line": 6,
+              "args": [
+                "logs/origingw.log",
+                "ranger_cache"
+              ],
+              "directive": "access_log"
+            },
+            {
+              "line": 7,
+              "args": [
+                "off"
+              ],
+              "directive": "proxy_ssl_verify"
+            },
+            {
+              "line": 8,
+              "args": [
+                "on"
+              ],
+              "directive": "proxy_ssl_server_name"
+            },
+            {
+              "line": 9,
+              "args": [
+                "/"
+              ],
+              "block": [
+                {
+                  "line": 12,
+                  "args": [
+                    "$aka_origin_scheme",
+                    ""
+                  ],
+                  "directive": "set"
+                },
+                {
+                  "line": 13,
+                  "args": [
+                    "$aka_origin_host",
+                    ""
+                  ],
+                  "directive": "set"
+                },
+                {
+                  "line": 14,
+                  "args": [
+                    "$aka_origin_host_header",
+                    ""
+                  ],
+                  "directive": "set"
+                },
+                {
+                  "line": 18,
+                  "args": [
+                    "conf/conf.d.origingw/customer/abcxyz/origin-liveabcxyz.cdn.example.com/originrules.lua"
+                  ],
+                  "directive": "rewrite_by_lua_file"
+                },
+                {
+                  "line": 20,
+                  "args": [
+                    "Range",
+                    "$http_range"
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 21,
+                  "args": [
+                    "If-Range",
+                    "$http_if_range"
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 22,
+                  "args": [
+                    "If-None-Match",
+                    ""
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 23,
+                  "args": [
+                    "If-Modified-Since",
+                    ""
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 24,
+                  "args": [
+                    "HOST",
+                    "$aka_origin_host_header"
+                  ],
+                  "directive": "proxy_set_header"
+                },
+                {
+                  "line": 25,
+                  "args": [
+                    "X-Accel-Expires",
+                    "$http_aka_cache_ttl_seconds"
+                  ],
+                  "directive": "add_header"
+                },
+                {
+                  "line": 26,
+                  "args": [
+                    "Expires",
+                    "Cache-Control",
+                    "Set-Cookie",
+                    "Vary"
+                  ],
+                  "directive": "proxy_ignore_headers"
+                },
+                {
+                  "line": 27,
+                  "args": [
+                    "1.1"
+                  ],
+                  "directive": "proxy_http_version"
+                },
+                {
+                  "line": 28,
+                  "args": [
+                    "$aka_origin_scheme://$aka_origin_host"
+                  ],
+                  "directive": "proxy_pass"
+                }
+              ],
+              "directive": "location"
+            }
+          ]
+        }
+      ],
+      "file": "origin-liveabcxyz.cdn.example.com.conf1"
+    }
+  ]
+}

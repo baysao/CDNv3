@@ -1,0 +1,1 @@
+build các file nginx template cho Edge, OriginGW bằng chuẩn json được parse và build từ tool crossplane
