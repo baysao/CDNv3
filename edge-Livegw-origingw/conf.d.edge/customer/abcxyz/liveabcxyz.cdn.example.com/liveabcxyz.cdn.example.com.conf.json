@@ -251,7 +251,7 @@
                 {
                   "line": 50,
                   "args": [
-                    "http://edge-cache-sharing-live-8081/$aka_origin_url"
+                    "http://edge-cache-sharing-live-8081$aka_origin_url"
                   ],
                   "directive": "proxy_pass"
                 },

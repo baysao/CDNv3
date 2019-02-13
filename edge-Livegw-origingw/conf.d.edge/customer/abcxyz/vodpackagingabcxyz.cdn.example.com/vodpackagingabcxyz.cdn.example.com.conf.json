@@ -283,7 +283,7 @@
                 {
                   "line": 56,
                   "args": [
-                    "http://edge-cache-sharing-8080/$aka_origin_url"
+                    "http://edge-cache-sharing-8080$aka_origin_url"
                   ],
                   "directive": "proxy_pass"
                 },

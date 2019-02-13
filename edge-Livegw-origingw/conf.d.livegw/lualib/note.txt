@@ -1,4 +1,4 @@
 copy to 
 http* /usr/local/openresty/lualib/resty/
-libpaths.so /usr/local/openresty/lualib/
+libpaths.so /usr/local/openresty/luajit/lib/lua/5.1/
 vcdn.lua /usr/local/openresty/nginx/conf/lib/
