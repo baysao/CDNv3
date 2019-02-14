@@ -48,6 +48,20 @@ function finalActions()
     ngx.var.aka_origin_scheme =  ngx.ctx.aka_request_scheme
     ngx.log(ngx.ERR, "origin request: " .. ngx.var.aka_origin_scheme .. "://" .. ngx.var.aka_origin_host .. ngx.var.aka_origin_url)
 
+    -- check flush cache pattern of request url to get cache_version
+    local dict = ngx.shared[ngx.var.cdnid]
+    if (dict ~= nil) then
+        local cache_patterns = dict:get_keys(0)
+        if cache_patterns then
+            for k,pattern in pairs(cache_patterns) do
+                if ngx.re.find(ngx.ctx.aka_origin_url,pattern,'o') then
+                    ngx.req.set_header('cache-version',dict:get(pattern))
+                    break;
+                end
+            end
+        end
+    end
+
 end
 
 function mapValue(val)
