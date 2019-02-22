@@ -3,6 +3,9 @@
 -- Lua 5.1+ base64 v3.0 (c) 2009 by Alex Kloss <alexthkloss@web.de>
 -- licensed under the terms of the LGPL2
 
+-- declare cidr
+local cidr = require "libcidr-ffi"
+
 -- character table string
 local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 
@@ -236,6 +239,11 @@ function globtopattern(g)
         end
     end
     return p
+end
+
+-- check clientIP in pre-defined range or not
+function ipInRange(clientIP,range)
+    return cidr.contains(cidr.from_str(range), cidr.from_str(clientIP))
 end
 
 -- ################ vars for reference in criteria and behaviours

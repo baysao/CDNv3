@@ -23,7 +23,7 @@ function vcdn.rtmpAuth(sys_username,sys_password,trustip,streamlist)
 
 end
 
-function vcdn.sbdtokentype(include_client_ip,customer_key)
+function vcdn.sbdtoken(include_client_ip,customer_key)
 	local cdn_uri = ngx.var.uri
 	local remote_addr = ''
 	if include_client_ip == 1 then
