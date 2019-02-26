@@ -257,6 +257,7 @@ ngx.ctx.aka_request_uri_parts = ngx.ctx.aka_request_path:split("/")
 ngx.ctx.aka_request_file_name = ngx.ctx.aka_request_uri_parts[tablelength(ngx.ctx.aka_request_uri_parts)]
 ngx.ctx.aka_request_qs = ngx.var.query_string
 ngx.ctx.aka_origin_url = nil
+ngx.ctx.aka_url_param = nil
 ngx.ctx.aka_cache_ttl_seconds = nil
 ngx.ctx.aka_gzip = nil
 

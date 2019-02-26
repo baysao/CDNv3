@@ -42,9 +42,16 @@ function finalActions()
          ngx.ctx.aka_origin_url =  ngx.ctx.aka_request_path ..  ngx.ctx.aka_request_qs
     end
 
+    if ngx.ctx.aka_url_param == nil or ngx.ctx.aka_url_param == "" then
+        ngx.var.aka_url_param = ngx.ctx.aka_request_qs
+    else
+        ngx.var.aka_url_param = ngx.ctx.aka_url_param
+    end
+
     ngx.ctx["aka_downstream_headers"] =  ngx.ctx.aka_downstream_headers
 
     ngx.var.aka_origin_url =  ngx.ctx.aka_origin_url
+    ngx.var.aka_request_path = ngx.ctx.aka_request_path
     ngx.var.aka_origin_scheme =  ngx.ctx.aka_request_scheme
     ngx.log(ngx.ERR, "origin request: " .. ngx.var.aka_origin_scheme .. "://" .. ngx.var.aka_origin_host .. ngx.var.aka_origin_url)
 
@@ -54,7 +61,7 @@ function finalActions()
         local cache_patterns = dict:get_keys(0)
         if cache_patterns then
             for k,pattern in pairs(cache_patterns) do
-                if ngx.re.find(ngx.ctx.aka_origin_url,pattern,'o') then
+                if ngx.re.find(ngx.ctx.aka_request_path,pattern,'o') then
                     ngx.req.set_header('cache-version',dict:get(pattern))
                     break;
                 end
