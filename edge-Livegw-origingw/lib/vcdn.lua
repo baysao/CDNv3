@@ -78,8 +78,18 @@ function vcdn.sbdtoken(include_client_ip,customer_key)
 end
 
 function vcdn.return_error(http_code,msg)
-        ngx.header['X-Msg'] = msg
-        return ngx.exit(http_code)
+    ngx.header['X-Msg'] = msg
+    return ngx.exit(http_code)
+end
+
+function vcdn.checkChannel(customerId,cdnId,uri)
+	local channelList = require(customerId.."."..cdnId..".channelList")
+	local channelName = ngx.re.match(uri,"^/([^/]+)")
+	if (channelList[channelName]) then
+		return true
+	else
+		vcdn.return_error(403,'channel not permit')
+	end
 end
 
 return vcdn

@@ -1,3 +1,5 @@
 build các file nginx template cho Edge, OriginGW bằng chuẩn json được parse và build từ tool crossplane
 - install ffi lib
 - install apt-get install libcidr-dev
+
+chỉnh lua-path vào conf.d/conf.d.edge/customer
