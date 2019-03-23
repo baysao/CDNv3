@@ -1,9 +1,10 @@
-build các file nginx template cho Edge, OriginGW bằng chuẩn json được parse và build từ tool crossplane
-- install ffi lib
+- install libffi
 - install apt-get install libcidr-dev
-
 chỉnh lua-path vào conf.d/conf.d.edge/customer
-
+- tao ls
+	+ cdn -> conf.d.edge
+	+ live -> conf.d.livegw
+	+ origin -> conf.d.origingw
 
 config info (server .34)
 -config dir
