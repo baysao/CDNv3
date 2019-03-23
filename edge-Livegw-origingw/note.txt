@@ -3,3 +3,13 @@ build các file nginx template cho Edge, OriginGW bằng chuẩn json được p
 - install apt-get install libcidr-dev
 
 chỉnh lua-path vào conf.d/conf.d.edge/customer
+
+
+config info (server .34)
+-config dir
+	- master: /app/app_core/sites/solacdn/sites/solacdn/cdn
+	- docker:  /app/sites/solacdn/sites/solacdn/cdn
+- Bin Dir: /app/sites/solacdn/bin/openresty/nginx/sbin/nginx -p /app/sites/solacdn/sites/solacdn/cdn/nginx -c /app/sites/solacdn/sites/solacdn/cdn/nginx/nginx.conf
+- Docker: docker exec -it appcore_dev_1 bash
+- node config: /app/asdf/installs/nodejs/10.15.2/bin/node dist/start.js luapath=abc_com_vn.lua type=edge
+	

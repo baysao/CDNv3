@@ -1,3 +1,13 @@
+
+-- local function mkdir with recursive
+local function mkdir(path)
+    local lfs = require("lfs")
+    if (lfs.attributes(path) == nil) then
+        mkdir(string.gsub(path,"/[^/]+/?$",""))
+    end
+    lfs.mkdir(path)
+end
+
 -- init variable
 local masterplaylist = ""
 
@@ -41,8 +51,7 @@ if body_json["action"] ~= "delete" then
 		file = io.open(masterplaylist_path, "w")
 		if file == nil then
 		-- file folder store hls of stream not existed. create it
-			require 'paths'
-			paths.mkdir("/dev/shm/"..body_json["customerid"].."/"..string.gsub(body_json["streams"][1]["name"],"@.*",""))
+			mkdir("/dev/shm/"..body_json["customerid"].."/"..string.gsub(body_json["streams"][1]["name"],"@.*",""))
 			file = io.open(masterplaylist_path, "w")
 		end
 	end

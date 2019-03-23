@@ -1,0 +1,1 @@
+{"rules":{"name":"default","children": [],"behaviors" : [{"name" : "liveGWAuthen","description" : "lua file for rtmpAuthen","options" : {"username":"demo","password":"demo","trustIp":[],"streamList":[]}}]}}

@@ -43,7 +43,6 @@ do
 end
 postdata=tempdata..postdata..
 [[]}]]
-print(postdata)
 -- create masterplaylist by API
 res, err = httpc:request_uri("http://127.0.0.1:9999/abrbuilder", {
 	method = "POST",

@@ -31,5 +31,5 @@ ngx.ctx.username = t["u"]
 ngx.ctx.password = t["p"]
 
 -- call Lua module of customerID (is RTMP app)
-local checkAuth = require(body_json["app"]..".rtmpauth")
+local checkAuth = require(body_json["app"]..".rtmpAuth")
 checkAuth.rtmpAuth()
