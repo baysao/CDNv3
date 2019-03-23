@@ -72,7 +72,7 @@ function vcdn.sbdtoken(include_client_ip,customer_key)
 			end
 			vcdn.return_error(403,'Invalid token5')
 		end
-		ngx.ctx.aka_origin_url=m[4]
+		ngx.ctx.aka_request_path=m[4]
 		return true
 	end
 end
@@ -83,12 +83,12 @@ function vcdn.return_error(http_code,msg)
 end
 
 function vcdn.checkChannel(customerId,cdnId,uri)
-	local channelList = require(customerId.."."..cdnId..".channelList")
-	local channelName = ngx.re.match(uri,"^/([^/]+)")
+	local channelList = require(customerId..".channelList."..string.gsub(cdnId,"%.","_").."_channelList")
+	local channelName = ngx.re.match(uri,"^/([^/]+)")[1]
 	if (channelList[channelName]) then
 		return true
 	else
-		vcdn.return_error(403,'channel not permit')
+		vcdn.return_error(403,'channel not permit:'..channelName)
 	end
 end
 

@@ -267,18 +267,18 @@ else
     ngx.ctx.aka_request_qs = "?" .. ngx.ctx.aka_request_qs
 end
 
-ngx.log(ngx.ERR,
-"### incoming request details >> \n" ..
-"--------------------------------------------------\n" ..
-"aka_request_scheme: " .. cs(ngx.ctx.aka_request_scheme) .. "\n" ..
-"aka_request_method: " ..cs(ngx.ctx.aka_request_method) .. "\n" ..
-"aka_request_host: " .. cs(ngx.ctx.aka_request_host) .. "\n" ..
-"aka_request_path: " .. cs(ngx.ctx.aka_request_path) .. "\n" ..
-"aka_request_file_extension: " .. cs(ngx.ctx.aka_request_file_extension) .. "\n" ..
-"aka_request_file_name: " .. cs(ngx.ctx.aka_request_file_name) .. "\n" ..
-"aka_request_qs: " .. cs(ngx.ctx.aka_request_qs) .. "\n" ..
-"--------------------------------------------------\n"
-)
+-- ngx.log(ngx.ERR,
+-- "### incoming request details >> \n" ..
+-- "--------------------------------------------------\n" ..
+-- "aka_request_scheme: " .. cs(ngx.ctx.aka_request_scheme) .. "\n" ..
+-- "aka_request_method: " ..cs(ngx.ctx.aka_request_method) .. "\n" ..
+-- "aka_request_host: " .. cs(ngx.ctx.aka_request_host) .. "\n" ..
+-- "aka_request_path: " .. cs(ngx.ctx.aka_request_path) .. "\n" ..
+-- "aka_request_file_extension: " .. cs(ngx.ctx.aka_request_file_extension) .. "\n" ..
+-- "aka_request_file_name: " .. cs(ngx.ctx.aka_request_file_name) .. "\n" ..
+-- "aka_request_qs: " .. cs(ngx.ctx.aka_request_qs) .. "\n" ..
+-- "--------------------------------------------------\n"
+-- )
 
 -- table to contain manage headers sent to origin
 ngx.ctx.aka_upstream_headers = ngx.req.get_headers()

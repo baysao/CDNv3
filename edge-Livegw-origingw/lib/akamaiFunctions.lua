@@ -53,7 +53,7 @@ function finalActions()
     ngx.var.aka_origin_url =  ngx.ctx.aka_origin_url
     ngx.var.aka_request_path = ngx.ctx.aka_request_path
     ngx.var.aka_origin_scheme =  ngx.ctx.aka_request_scheme
-    ngx.log(ngx.ERR, "origin request: " .. ngx.var.aka_origin_scheme .. "://" .. ngx.var.aka_origin_host .. ngx.var.aka_origin_url)
+    -- ngx.log(ngx.ERR, "origin request: " .. ngx.var.aka_origin_scheme .. "://" .. ngx.var.aka_origin_host .. ngx.var.aka_origin_url)
 
     -- check flush cache pattern of request url to get cache_version
     local dict = ngx.shared[ngx.var.cdnid]
