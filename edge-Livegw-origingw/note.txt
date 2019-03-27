@@ -1,5 +1,4 @@
-- install libffi
-- install apt-get install libcidr-dev
+- install apt-get install libcidr-dev libffi-dev
 chỉnh lua-path vào conf.d/conf.d.edge/customer
 - tao ls
 	+ cdn -> conf.d.edge

@@ -56,6 +56,13 @@ function finalActions()
     -- ngx.log(ngx.ERR, "origin request: " .. ngx.var.aka_origin_scheme .. "://" .. ngx.var.aka_origin_host .. ngx.var.aka_origin_url)
 
     -- check flush cache pattern of request url to get cache_version
+	local m, err = ngx.re.match(ngx.ctx.aka_request_path,"^(/.+)(/.+(m3u8|ts|vtt|mpd|m4s))$")
+	if m then
+		ngx.req.set_header["hashupstream"] = m[1]
+	else
+		ngx.req.set_header["hashupstream"] = ngx.ctx.aka_request_path
+	end
+	
     local dict = ngx.shared[ngx.var.cdnid]
     if (dict ~= nil) then
         local cache_patterns = dict:get_keys(0)
