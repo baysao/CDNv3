@@ -1,3 +1,4 @@
+-- nội dung file nay dc nam ở thu mục lua/varInit.lua trong Akamai-nginx
 -- ################ vars for reference in criteria and behaviours
 local aka_request_scheme = ngx.ctx.aka_request_scheme
 local aka_request_host = ngx.ctx.aka_request_host

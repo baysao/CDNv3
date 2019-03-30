@@ -58,9 +58,9 @@ function finalActions()
     -- check flush cache pattern of request url to get cache_version
 	local m, err = ngx.re.match(ngx.ctx.aka_request_path,"^(/.+)(/.+(m3u8|ts|vtt|mpd|m4s))$")
 	if m then
-		ngx.req.set_header["hashupstream"] = m[1]
+		ngx.req.set_header("hashupstream",m[1])
 	else
-		ngx.req.set_header["hashupstream"] = ngx.ctx.aka_request_path
+		ngx.req.set_header("hashupstream",ngx.ctx.aka_request_path)
 	end
 	
     local dict = ngx.shared[ngx.var.cdnid]
