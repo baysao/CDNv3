@@ -1,5 +1,65 @@
 local vcdn = {}
 
+-- hex string to binary data
+local function fromhex(str)
+    return (str:gsub('..', function (cc)
+        return string.char(tonumber(cc, 16))
+    end))
+end
+-- queryString to table
+local function parseQueryString(str,sep,eq)
+	if not sep then sep = '&' end
+	if not eq then eq = '=' end
+    local vars = { }
+    for pair in string.gmatch(tostring(str), '[^' .. sep .. ']+') do
+		if not string.find(pair, eq) then
+		  vars[pair] = ''
+		else
+			local m, err = ngx.re.match(pair, '([^' .. eq .. ']*)' .. eq .. '(.*)')
+			if m then
+				vars[m[1]] = m[2]
+			end
+		end
+	end
+    return vars
+end
+
+-- split string to table
+local function splitString(str,sep)
+    local vars = { }
+	for pair in string.gmatch(tostring(str), '[^' .. sep .. ']+') do
+		table.insert(vars,pair)
+	end
+    return vars
+end
+
+-- table to string
+local function table_to_string(tbl)
+    local result = "{"
+    for k, v in pairs(tbl) do
+        -- Check the key type (ignore any numerical keys - assume its an array)
+        if type(k) == "string" then
+            result = result.."[\""..k.."\"]".."="
+        end
+
+        -- Check the value type
+        if type(v) == "table" then
+            result = result..utils.table_to_string(v)
+        elseif type(v) == "boolean" then
+            result = result..tostring(v)
+        else
+            result = result.."\""..v.."\""
+        end
+        result = result..","
+    end
+    -- Remove leading commas from the result
+    if result ~= "" then
+        result = result:sub(1, result:len()-1)
+    end
+    return result.."}"
+end
+
+-- RTMP Authen Rule check 
 function vcdn.rtmpAuth(sys_username,sys_password,trustip,streamlist)
 	-- Static code
 	local trustdomain = "ingest.solacdn.com"
@@ -23,6 +83,79 @@ function vcdn.rtmpAuth(sys_username,sys_password,trustip,streamlist)
 
 end
 
+
+function vcdn.akamaitoken(key,tokenName)
+	local tokenVal = ngx.req.get_uri_args()[tokenName]
+	if tokenVal then
+		local valParser = parseQueryString(tokenVal,"~","=")
+		if valParser["hmac"] and valParser["exp"] and (valParser["url"] or valParser["acl"]) then
+			-- check exp time (end_time)
+			if valParser["exp"] + 0 < ngx.time() then
+				-- ngx.say("ttl fail: "..valParser["exp"].." + "..ngx.time())
+				vcdn.return_error(403,"Time expired")
+			end
+			-- check start time 
+			if valParser["st"] ~= nil and valParser["st"] + 0 > ngx.time() then
+				-- ngx.say("start time fail: "..valParser["st"].." + "..ngx.time())
+				vcdn.return_error(403,"Start time not reached")
+			end
+			-- check IP client matching?
+			if valParser["ip"] ~= nil and valParser["ip"] ~= ngx.var.remote_addr then
+				-- ngx.say("client ip fail: "..valParser["ip"].." + "..ngx.var.remote_addr)
+				vcdn.return_error(403,"Client not match"..valParser["ip"]..ngx.var.remote_addr)
+			end
+			-- check URL matching call?
+			if valParser["url"] ~= nil and valParser["url"] ~= ngx.var.uri then
+				-- ngx.say("url fail: "..valParser["url"].. " + " .. ngx.var.uri)
+				vcdn.return_error(403,"URL not match")
+			end
+			-- check ACLs matching?
+			if valParser["acl"] ~= nil then
+				local checkAcl = false
+				for _,v in ipairs(splitString(valParser["acl"],"!")) do
+					local valMatch, err = ngx.re.match(v,"(^\\*?)(.*)(\\*?$)")
+					local standardAcl = valMatch[2]
+					if valMatch[1] == "" then
+						standardAcl="^"..standardAcl
+					end
+					if valMatch[3] == "" then
+						standardAcl=standardAcl.."$"
+					end
+					standardAcl = ngx.re.gsub(standardAcl,"\\*",'.*')
+					local m, err = ngx.re.match(ngx.var.uri,standardAcl)
+					if m ~= nil then
+						-- ngx.say(ngx.var.uri.." + "..table_to_string(m))
+						checkAcl = true
+						break			
+					-- else
+						-- ngx.say("acl fail: "..v.." + "..ngx.var.uri)
+					end
+				end
+				if checkAcl == false then
+					-- ngx.say("check acl fail: "..valParser["acl"].." + "..ngx.var.uri)
+					vcdn.return_error(403,"ACLs not match")
+				end
+			end
+			-- check hmac token
+			local hmac = require "resty.hmac"
+			local hmac_sha256 = hmac:new(fromhex(key), hmac.ALGOS.SHA256)
+			local m, err = ngx.re.match(ngx.var.args,tokenName.."=(.+)~hmac.*")
+			local hmac_exec = hmac_sha256:final(m[1], true)
+			if valParser["hmac"] ~= hmac_exec then
+				-- ngx.say("hmac fail: ",valParser["hmac"]," ", hmac_exec)
+				vcdn.return_error(403,"Token not match")
+			end
+		else
+			-- ngx.say("fail")
+			vcdn.return_error(403,"Token not match")
+		end
+	else
+		-- ngx.say("not found")
+		vcdn.return_error(403,"Token not match")
+	end
+	return true
+end
+-- SBD Token rule check 
 function vcdn.sbdtoken(include_client_ip,customer_key)
 	local cdn_uri = ngx.var.uri
 	local remote_addr = ''
@@ -72,16 +205,18 @@ function vcdn.sbdtoken(include_client_ip,customer_key)
 			end
 			vcdn.return_error(403,'Invalid token5')
 		end
-		ngx.ctx.aka_request_path=m[4]
-		return true
+		ngx.ctx.aka_request_path=m[4]		
 	end
+	return true
 end
 
+-- return http code with messages
 function vcdn.return_error(http_code,msg)
     ngx.header['X-Msg'] = msg
     return ngx.exit(http_code)
 end
 
+-- check Channels existed in list?
 function vcdn.checkChannel(customerId,cdnId,uri)
 	local channelList = require(customerId..".channelList."..string.gsub(cdnId,"%.","_").."_channelList")
 	local channelName = ngx.re.match(uri,"^/([^/]+)")[1]

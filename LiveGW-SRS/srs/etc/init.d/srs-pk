@@ -12,9 +12,9 @@
 
 # the config of ROOT, user must modify it when start srs from other directory,
 # it's ok to use the script by command ./etc/init.d/ossrs
-ROOT="/root/docker/livegw/app/srs"
+ROOT="/app/sites/solacdn/sites/solacdn/cdn/srs"
 APP="./objs/srs"
-CONFIG="./conf/srs.conf"
+CONFIG="./conf/srs-pk.conf"
 DEFAULT_PID_FILE='./objs/srs-pk.pid'
 DEFAULT_LOG_FILE='./objs/srs-pk.log'
 
