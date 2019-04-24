@@ -83,77 +83,85 @@ function vcdn.rtmpAuth(sys_username,sys_password,trustip,streamlist)
 
 end
 
-
+-- akamai Token check
 function vcdn.akamaitoken(key,tokenName)
 	local tokenVal = ngx.req.get_uri_args()[tokenName]
 	if tokenVal then
 		local valParser = parseQueryString(tokenVal,"~","=")
-		if valParser["hmac"] and valParser["exp"] and (valParser["url"] or valParser["acl"]) then
-			-- check exp time (end_time)
-			if valParser["exp"] + 0 < ngx.time() then
-				-- ngx.say("ttl fail: "..valParser["exp"].." + "..ngx.time())
-				vcdn.return_error(403,"Time expired")
-			end
-			-- check start time 
-			if valParser["st"] ~= nil and valParser["st"] + 0 > ngx.time() then
-				-- ngx.say("start time fail: "..valParser["st"].." + "..ngx.time())
-				vcdn.return_error(403,"Start time not reached")
-			end
-			-- check IP client matching?
-			if valParser["ip"] ~= nil and valParser["ip"] ~= ngx.var.remote_addr then
-				-- ngx.say("client ip fail: "..valParser["ip"].." + "..ngx.var.remote_addr)
-				vcdn.return_error(403,"Client not match"..valParser["ip"]..ngx.var.remote_addr)
-			end
-			-- check URL matching call?
-			if valParser["url"] ~= nil and valParser["url"] ~= ngx.var.uri then
-				-- ngx.say("url fail: "..valParser["url"].. " + " .. ngx.var.uri)
-				vcdn.return_error(403,"URL not match")
-			end
-			-- check ACLs matching?
-			if valParser["acl"] ~= nil then
-				local checkAcl = false
-				for _,v in ipairs(splitString(valParser["acl"],"!")) do
-					local valMatch, err = ngx.re.match(v,"(^\\*?)(.*)(\\*?$)")
-					local standardAcl = valMatch[2]
-					if valMatch[1] == "" then
-						standardAcl="^"..standardAcl
+		if (ngx.shared.token_cache:get(ngx.var.remote_addr..valParser["hmac"]) == nil) then
+			if valParser["hmac"] and valParser["exp"] and (valParser["url"] or valParser["acl"]) then
+				-- check exp time (end_time)
+				if valParser["exp"] + 0 < ngx.time() then
+					-- ngx.say("ttl fail: "..valParser["exp"].." + "..ngx.time())
+					vcdn.return_error(403,"Time expired")
+				end
+				-- check start time 
+				if valParser["st"] ~= nil and valParser["st"] + 0 > ngx.time() then
+					-- ngx.say("start time fail: "..valParser["st"].." + "..ngx.time())
+					vcdn.return_error(403,"Start time not reached")
+				end
+				-- check IP client matching?
+				if valParser["ip"] ~= nil and valParser["ip"] ~= ngx.var.remote_addr then
+					-- ngx.say("client ip fail: "..valParser["ip"].." + "..ngx.var.remote_addr)
+					vcdn.return_error(403,"Client not match"..valParser["ip"]..ngx.var.remote_addr)
+				end
+				-- check URL matching call?
+				if valParser["url"] ~= nil and valParser["url"] ~= ngx.var.uri then
+					-- ngx.say("url fail: "..valParser["url"].. " + " .. ngx.var.uri)
+					vcdn.return_error(403,"URL not match")
+				end
+				-- check ACLs matching?
+				if valParser["acl"] ~= nil then
+					local checkAcl = false
+					for _,v in ipairs(splitString(valParser["acl"],"!")) do
+						local valMatch, _ = ngx.re.match(v,"(^\\*?)(.*)(\\*?$)")
+						local standardAcl = valMatch[2]
+						if valMatch[1] == "" then
+							standardAcl="^"..standardAcl
+						end
+						if valMatch[3] == "" then
+							standardAcl=standardAcl.."$"
+						end
+						standardAcl = ngx.re.gsub(standardAcl,"\\*",'.*')
+						-- local m, _ = ngx.re.match(ngx.var.uri,standardAcl)
+						-- if m ~= nil then
+						if ngx.re.find(ngx.var.uri,standardAcl) then
+							-- ngx.say(ngx.var.uri.." + "..table_to_string(m))
+							checkAcl = true
+							break			
+						-- else
+							-- ngx.say("acl fail: "..v.." + "..ngx.var.uri)
+						end
 					end
-					if valMatch[3] == "" then
-						standardAcl=standardAcl.."$"
-					end
-					standardAcl = ngx.re.gsub(standardAcl,"\\*",'.*')
-					local m, err = ngx.re.match(ngx.var.uri,standardAcl)
-					if m ~= nil then
-						-- ngx.say(ngx.var.uri.." + "..table_to_string(m))
-						checkAcl = true
-						break			
-					-- else
-						-- ngx.say("acl fail: "..v.." + "..ngx.var.uri)
+					if checkAcl == false then
+						-- ngx.say("check acl fail: "..valParser["acl"].." + "..ngx.var.uri)
+						vcdn.return_error(403,"ACLs not match")
 					end
 				end
-				if checkAcl == false then
-					-- ngx.say("check acl fail: "..valParser["acl"].." + "..ngx.var.uri)
-					vcdn.return_error(403,"ACLs not match")
+				-- check hmac token
+				local hmac = require "resty.hmac"
+				local hmac_sha256 = hmac:new(fromhex(key), hmac.ALGOS.SHA256)
+				local m, _ = ngx.re.match(ngx.var.args,tokenName.."=(.+)~hmac.*")
+				local hmac_exec = hmac_sha256:final(m[1], true)
+				if valParser["hmac"] ~= hmac_exec then
+					-- ngx.say("hmac fail: ",valParser["hmac"]," ", hmac_exec)
+					vcdn.return_error(403,"Token not match")
 				end
-			end
-			-- check hmac token
-			local hmac = require "resty.hmac"
-			local hmac_sha256 = hmac:new(fromhex(key), hmac.ALGOS.SHA256)
-			local m, err = ngx.re.match(ngx.var.args,tokenName.."=(.+)~hmac.*")
-			local hmac_exec = hmac_sha256:final(m[1], true)
-			if valParser["hmac"] ~= hmac_exec then
-				-- ngx.say("hmac fail: ",valParser["hmac"]," ", hmac_exec)
+			else
+				-- ngx.say("fail")
 				vcdn.return_error(403,"Token not match")
 			end
 		else
-			-- ngx.say("fail")
-			vcdn.return_error(403,"Token not match")
+			-- ngx.log(ngx.ERR,"token cached")
+			return true
 		end
+		-- ngx.log(ngx.ERR,"token missed")
+		ngx.shared.token_cache:set(ngx.var.remote_addr..valParser["hmac"],1,1800)
+		return true
 	else
 		-- ngx.say("not found")
 		vcdn.return_error(403,"Token not match")
 	end
-	return true
 end
 -- SBD Token rule check 
 function vcdn.sbdtoken(include_client_ip,customer_key)
@@ -165,39 +173,43 @@ function vcdn.sbdtoken(include_client_ip,customer_key)
 	if cdn_uri ~= "/crossdomain.xml" then
 		local m, err = ngx.re.match(ngx.var.uri,"^(/)([a-zA-Z0-9]{32})([0-9]{10,})(/.+)")
 		if m then
-			if not customer_key or customer_key == "" then
-				vcdn.return_error(403,'Invalid token1')
-			else
-				if m[4] and m[3] and m[2] then
-					if ngx.re.find(m[4],"(m3u8|ts|vtt|mpd|m4s|f4m|abst|Seg[0-9]+-Frag[0-9]+|bootstrap)$") then
-						local m1, err1 = ngx.re.match(m[4],"^(/.+)(/.+(m3u8|ts|vtt|mpd|m4s|f4m|abst|Seg[0-9]+-Frag[0-9]+)|bootstrap)$")
-						if m1 then
-							local cuturi = nil
-							local m2, err2 = ngx.re.match(m1[1],"^(/.+)(/(Stream\\([0-9]{2}\\)|Stream\\([0-9]{2}\\)/Segment\\([0-9]{17}\\)|Stream\\(manifest_[0-9]{3,5}\\)|thvl[0-9]hd_[0-9]{4,7}|sbd-.*|mapper-.*|cdnkey-.*|.*-thvli-.*|.*-omai-.*))")
-							if m2 then
-								cuturi = m2[1]
+			if (ngx.shared.token_cache:get(ngx.var.remote_addr..m[2]) == nil) then
+				if not customer_key or customer_key == "" then
+					vcdn.return_error(403,'Invalid token1')
+				else
+					if m[4] and m[3] and m[2] then
+						if ngx.re.find(m[4],"(m3u8|ts|vtt|mpd|m4s|f4m|abst|Seg[0-9]+-Frag[0-9]+|bootstrap)$") then
+							local m1, err1 = ngx.re.match(m[4],"^(/.+)(/.+(m3u8|ts|vtt|mpd|m4s|f4m|abst|Seg[0-9]+-Frag[0-9]+)|bootstrap)$")
+							if m1 then
+								local cuturi = nil
+								local m2, err2 = ngx.re.match(m1[1],"^(/.+)(/(Stream\\([0-9]{2}\\)|Stream\\([0-9]{2}\\)/Segment\\([0-9]{17}\\)|Stream\\(manifest_[0-9]{3,5}\\)|thvl[0-9]hd_[0-9]{4,7}|sbd-.*|mapper-.*|cdnkey-.*|.*-thvli-.*|.*-omai-.*))")
+								if m2 then
+									cuturi = m2[1]
+								else
+									cuturi = m1[1]
+								end	
+								if ngx.md5(remote_addr..":"..customer_key..":"..m[3]..":"..cuturi) ~= m[2] then
+									vcdn.return_error(403,'Invalid token2')
+								elseif m[3]+0 < ngx.time() then
+									vcdn.return_error(403,'Invalid ttl1')
+								end
 							else
-								cuturi = m1[1]
-							end	
-							if ngx.md5(remote_addr..":"..customer_key..":"..m[3]..":"..cuturi) ~= m[2] then
-								vcdn.return_error(403,'Invalid token2')
-							elseif m[3]+0 < ngx.time() then
-								vcdn.return_error(403,'Invalid ttl1')
+								if err1 then
+									return ngx.exit(500)
+								end
+								vcdn.return_error(403,'Invalid token3')
 							end
 						else
-							if err1 then
-								return ngx.exit(500)
+							if ngx.md5(remote_addr..":"..customer_key..":"..m[3]..":"..m[4]) ~= m[2] then
+								vcdn.return_error(403,'Invalid token4')
+							elseif m[3]+0 < ngx.time() then
+								vcdn.return_error(403,'Invalid ttl2')
 							end
-							vcdn.return_error(403,'Invalid token3')
-						end
-					else
-						if ngx.md5(remote_addr..":"..customer_key..":"..m[3]..":"..m[4]) ~= m[2] then
-							vcdn.return_error(403,'Invalid token4')
-						elseif m[3]+0 < ngx.time() then
-							vcdn.return_error(403,'Invalid ttl2')
 						end
 					end
 				end
+			else
+				return true
 			end
 		else 
 			if err then
@@ -205,7 +217,8 @@ function vcdn.sbdtoken(include_client_ip,customer_key)
 			end
 			vcdn.return_error(403,'Invalid token5')
 		end
-		ngx.ctx.aka_request_path=m[4]		
+		ngx.ctx.aka_request_path=m[4]
+		ngx.shared.token_cache:set(ngx.var.remote_addr..m[2],1,1800)		
 	end
 	return true
 end
