@@ -1,0 +1,1 @@
+{"rules":{"name":"default","children": [],"behaviors" : [{"name" : "originUpstream","description" : "lua file for upstream","options" : {"originScheme":"http","originHost":"livegwid1","originHostHeader":"livegw.solacdn.com"}}]}}
