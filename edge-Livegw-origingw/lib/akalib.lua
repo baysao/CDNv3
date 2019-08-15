@@ -287,6 +287,13 @@ function akalib.init()
 
     -- #### END utils.lua
     -- ### Generated valueMap from valueMap.local.json and passed in valueMap..
+	local valueMap = { }
+	valueMap["HTTP"] = "http"
+	valueMap["HTTPS"] = "https"
+	valueMap["staging-old.akamai.com"] = "origin"
+	valueMap["origin.akamai-customer.com"] = "origin"
+	ngx.ctx.valueMap = valueMap
+	
     local varMap = { }
     -- Either true if the requested object is cacheable, or false if not.
     varMap["AK_PM_CACHEABLE_OBJECT"] = function() return (ngx.var.ngx.ctx.aka_cache_ttl_seconds > 0) end
