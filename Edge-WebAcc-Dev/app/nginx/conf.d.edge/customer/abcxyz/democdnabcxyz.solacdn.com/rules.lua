@@ -35,26 +35,37 @@ local aka_request_method_status = ngx.ctx.aka_request_method_status
 	-- modifyOutgoingResponseHeader behavior
 	-- MODIFY CAPTURE response header to client
 	aka_downstream_headers["Cache-Control"] = { "MODIFY", akalib.swapVars("max-age=31536000"), akalib.swapVars("undefined"), akalib.swapVars("undefined") }
-	-- brotli behavior
+	-- brotliResponse behavior
+	if (aka_upstream_headers["accept-encoding"] ~= nil) and (ngx.re.match(ngx.var.uri, "^((?!jpeg|jpg|png|webp).)*$")) then
+	local acceptEncode, _ = ngx.re.match(aka_upstream_headers["accept-encoding"],".*(br|gzip).*")
+	if (acceptEncode) then
+	if (acceptEncode[1] == "br") then
+	ngx.var.compress_tag = "br"
+	else
+	ngx.var.compress_tag = "gzip"
+	end
+	end
+	end
+	-- imgOptimize behavior
+	if (ngx.re.match(ngx.var.uri,".*(jpg|jpeg|png|webp)$")) then
+	if (aka_upstream_headers["accept"]) then
+	local acceptM, _ = ngx.re.match(aka_upstream_headers["accept"],".*image/webp.*")
+	if (acceptM) then
+	ngx.var.img_pro_tag = ngx.var.device_type.."true"
+	aka_upstream_headers["is-chrome"] = "true"
+	else
+	ngx.var.img_pro_tag = ngx.var.device_type.."false"
+	aka_upstream_headers["is-chrome"] = "false"
+	end
+	end
+	end
+	aka_upstream_headers["device-type"] = ngx.var.device_type
+	aka_upstream_headers["imgOptimizeEnabled"] = "true"
 	-- minimumTls behavior
 	-- originWebAcc behavior
 	-- caching behavior
 	ngx.var.aka_cache_ttl_seconds = 7200
 	-- minify behavior
 	aka_upstream_headers["vcdn-js-min"] = "true"
-	aka_upstream_headers["vcdn-css-min"] = "true"
-	aka_upstream_headers["vcdn-html-opt"] = "true"
-
-	-- Test Rules rule ####
-	-- criteria: ()		
-		-- removeQueryParameter behavior
-		local temp_param = "?"
-		for param,val in pairs(ngx.req.get_uri_args()) do
-			if (param ~= akalib.swapVars("a")) then
-				temp_param=temp_param..param.."="..val..","
-			end
-		end
-		aka_request_qs = temp_param:sub(0,temp_param:len()-1)
-		ngx.ctx.aka_request_qs = aka_request_qs
 
 akalib.finalActions()

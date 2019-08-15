@@ -1,5 +1,7 @@
 local akalib = {}
 
+local force_ttl = 345600
+
 -- character table string
 local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 
@@ -287,13 +289,13 @@ function akalib.init()
 
     -- #### END utils.lua
     -- ### Generated valueMap from valueMap.local.json and passed in valueMap..
-	local valueMap = { }
-	valueMap["HTTP"] = "http"
-	valueMap["HTTPS"] = "https"
-	valueMap["staging-old.akamai.com"] = "origin"
-	valueMap["origin.akamai-customer.com"] = "origin"
-	ngx.ctx.valueMap = valueMap
-	
+    local valueMap = { }
+    valueMap["HTTP"] = "http"
+    valueMap["HTTPS"] = "https"
+    valueMap["staging-old.akamai.com"] = "origin"
+    valueMap["origin.akamai-customer.com"] = "origin"
+    ngx.ctx.valueMap = valueMap
+    
     local varMap = { }
     -- Either true if the requested object is cacheable, or false if not.
     varMap["AK_PM_CACHEABLE_OBJECT"] = function() return (ngx.var.ngx.ctx.aka_cache_ttl_seconds > 0) end
@@ -403,7 +405,7 @@ end
 -- executed after all criteria and behavior are evaluated to apply final actions
 function akalib.finalActions()
 
-    ngx.var.aka_gzip = ngx.ctx.aka_gzip
+    -- ngx.var.aka_gzip = ngx.ctx.aka_gzip
 
     -- deal with an calculated access controls
     if ngx.var.aka_deny_reason ~= nil and ngx.var.aka_deny_reason ~= "" then
@@ -444,7 +446,9 @@ function akalib.finalActions()
 
     if ngx.ctx.aka_url_param == nil or ngx.ctx.aka_url_param == "" then
         ngx.var.aka_url_param = ngx.ctx.aka_request_qs
-    else
+    elseif ngx.ctx.aka_url_param == "IGNORE_ALL" then
+		ngx.var.aka_url_param = ""
+	else
         ngx.var.aka_url_param = ngx.ctx.aka_url_param
     end
 
@@ -462,19 +466,53 @@ function akalib.finalActions()
     else
         ngx.req.set_header("hashupstream",ngx.ctx.aka_request_path)
     end
-    local dict = ngx.shared[ngx.var.cdnid]
-    if (dict ~= nil) then
-        local cache_patterns = dict:get_keys(0)
-        if cache_patterns then
-            for _,pattern in pairs(cache_patterns) do
-                if ngx.re.find(ngx.ctx.aka_request_path,pattern,'o') then
-                    ngx.req.set_header('cache-version',dict:get(pattern))
-                    break;
-                end
+    -- phase begin
+    local cache_version = ngx.shared[ngx.var.cdnid .. "_version"]
+
+    local cversion_key = ngx.ctx.aka_request_path..ngx.var.aka_url_param
+    -- ngx.log(ngx.ERR,"KEY = "..cversion_key)
+    local cversion = cache_version and cache_version:get(cversion_key)
+    if cversion ~= nil then
+        ngx.req.set_header('cache-version',cversion)
+        -- do some stuff
+    else
+        -- phase end
+        local dict = ngx.shared[ngx.var.cdnid .. "_pattern"]
+        if (dict ~= nil) then
+        	local sizes = dict:get("size")
+        	if sizes then
+            	for i=sizes, 0, -1 do
+            		local pattern = dict:get(i)
+            		if pattern == nil then
+                        local resuri_version = dict:get(cversion_key) or 0
+                        local resuri_ttl = force_ttl
+                        if resuri_version > 0 then
+                            resuri_ttl = dict:ttl(cversion_key)
+                        end
+                        ngx.req.set_header('cache-version',resuri_version)
+                        local update_cversion = cache_version and cache_version:set(cversion_key,resuri_version,resuri_ttl)
+            			break
+            		elseif ngx.re.match(cversion_key,pattern) then
+                        local resource_version = dict:get(pattern)
+                        local resource_ttl = dict:ttl(pattern)
+                        local resuri_version = dict:get(cversion_key) or 0
+                        if resuri_version > resource_version then
+                            resource_version = resuri_version
+                            resource_ttl = dict:ttl(cversion_key)
+						else
+							dict:delete(cversion_key)
+                        end
+            			ngx.req.set_header('cache-version',resource_version)
+                        local update_cversion = cache_version and cache_version:set(cversion_key,resource_version,resource_ttl)
+            			break
+            		end
+            	end
+            else
+                ngx.req.set_header('cache-version',0)
+                local update_cversion = cache_version and cache_version:set(cversion_key,0,force_ttl)
             end
         end
     end
-
 end
 
 function akalib.mapValue(val)

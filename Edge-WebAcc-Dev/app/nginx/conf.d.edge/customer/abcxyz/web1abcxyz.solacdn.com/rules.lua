@@ -56,8 +56,8 @@ local aka_request_method_status = ngx.ctx.aka_request_method_status
 	aka_upstream_headers["imgOptimizeEnabled"] = "true"
 	-- minify behavior
 	aka_upstream_headers["vcdn-js-min"] = "true"
-	aka_upstream_headers["vcdn-css-min"] = "true"
-	aka_upstream_headers["vcdn-html-opt"] = "true"
+	aka_upstream_headers["vcdn-css-min"] = "false"
+	aka_upstream_headers["vcdn-html-opt"] = "false"
 
 	-- Test Rules rule ####
 	-- criteria: ()		

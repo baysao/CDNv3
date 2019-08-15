@@ -36,3 +36,6 @@ if cache_status ~= "HIT" then
 	end
 end
 ngx.header['X-Cache'] = cache_status
+ngx.header["X-Cache-Version"] = ngx.var.http_cache_version
+ngx.header['Server'] = nil
+ngx.header['X-Cache-HPC'] = nil

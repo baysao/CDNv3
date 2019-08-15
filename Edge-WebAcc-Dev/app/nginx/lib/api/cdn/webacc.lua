@@ -1,6 +1,6 @@
 local _web = {}
 local utils = require("utils")
-local generatedPath = utils.defaultVal("generatedPath")
+local generatedPath = ""
 
 --- tlsVersion template list
 local tlsVer = {
@@ -13,21 +13,11 @@ local tlsVer = {
 --- private function template build nginx Json file
 local function buildNgxJson(data)
     local certPath = ""
-    local brotliEnable = ""
     local tlsVersion = ""
     if (data["sslId"] == "default") then
         certPath = "conf.d/ssl/cdncert"
     else
         certPath = 'conf.d.edge/customer/'..data["customerId"]..'/ssl/'..data["sslId"]
-    end
-    --- check brotli config
-    for _,behavior in ipairs(data["rules"]["behaviors"]) do
-        if (behavior["name"] == "brotli") then
-            if (behavior["options"]["enabled"] == true) then
-                brotliEnable = "include conf.d/include/seg3-brotli.conf;\n"
-            end
-            break
-        end
     end
 
     --- check tlsVersion
@@ -38,7 +28,8 @@ local function buildNgxJson(data)
         end
     end
 
-    local ngxJson = 'lua_shared_dict '..data["cdnDomain"]..' 1m;\n'..
+    local ngxJson = 'lua_shared_dict '..data["cdnDomain"]..'_pattern 2m;\n'..
+			'lua_shared_dict '..data["cdnDomain"]..'_version 10m;\n'..
             'server {\n'..
             'include conf.d/include/seg1-http.conf;\n'..
             'server_name '..data["cdnDomain"]..';\n'..
@@ -46,10 +37,10 @@ local function buildNgxJson(data)
             'ssl_certificate_key conf.d/ssl/cdncert.key;\n'..
             tlsVersion..
             'location / {\n'..
+            "set $productId '"..data["productId"].."';\n"..
             "set $cdnId '"..data["cdnDomain"].."';\n"..
             "set $customerId '"..data["customerId"].."';\n"..
             "include conf.d/include/seg2-web.conf;\n"..
-            brotliEnable..
             '}\n'..
             '}\n'..
             'server {\n'..
@@ -59,10 +50,10 @@ local function buildNgxJson(data)
             'ssl_certificate_key '..certPath..'.key;\n'..
             tlsVersion..
             'location / {\n'..
+			"set $productId '"..data["productId"].."';\n"..
             "set $cdnId '"..data["cdnDomain"].."';\n"..
             "set $customerId '"..data["customerId"].."';\n"..
             "include conf.d/include/seg2-web.conf;\n"..
-            brotliEnable..
             '}\n'..
             '}'
     return ngxJson
@@ -90,7 +81,7 @@ end
 
 --- public function
 function _web.generate(data)
-    generatedPath = generatedPath.."conf.d.edge/customer/"..data["customerId"].."/"..data["cdnDomain"].."/"
+    generatedPath = utils.defaultVal("generatedPath").."conf.d.edge/customer/"..data["customerId"].."/"..data["cdnDomain"].."/"
     utils.mkdir(generatedPath)
     buildNgxConf(data)
     buildLuaConf(data)

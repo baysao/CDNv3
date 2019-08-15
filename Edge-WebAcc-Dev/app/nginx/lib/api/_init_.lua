@@ -45,15 +45,17 @@ local function originGWWebAcc(data)
                     svrRowhttp = "server "..oriIP..":"..httpPort.." fail_timeout=15s max_fails=3 weight="..oriData["priority"]
                     svrRowhttps = "server "..oriIP..":"..httpsPort.." fail_timeout=15s max_fails=3 weight="..oriData["priority"]
                 end
-                if (oriData["status"] == "disabled") then
+                if (oriData["status"] == "inactive") then
                     svrRowhttp = svrRowhttp .. " down;\n"
                     svrRowhttps = svrRowhttps .. " down;\n"
-                elseif (oriData["status"] == "backup") then
-                    svrRowhttp = svrRowhttp .. " backup;\n"
-                    svrRowhttps = svrRowhttps .. " backup;\n"
                 else
-                    svrRowhttp = svrRowhttp .. ";\n"
-                    svrRowhttps = svrRowhttps .. ";\n"
+                    if (oriData["priority"] == 0) then
+                        svrRowhttp = svrRowhttp .. " backup;\n"
+                        svrRowhttps = svrRowhttps .. " backup;\n"
+                    else
+                        svrRowhttp = svrRowhttp .. ";\n"
+                        svrRowhttps = svrRowhttps .. ";\n"
+                    end
                 end
                 upstreamsHttp = upstreamsHttp..svrRowhttp
                 upstreamsHttps = upstreamsHttps..svrRowhttps
