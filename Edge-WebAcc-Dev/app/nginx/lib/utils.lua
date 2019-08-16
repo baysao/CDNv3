@@ -11,7 +11,9 @@ function utils.mkdir(path)
     end
     return true
 end
-
+function utils.rm( filePath )
+    return path.remove(filePath)
+end
 --- function remove dir
 function utils.rmdir(p)
     path.each(path.join(p,"*"), function(P)
@@ -28,6 +30,11 @@ end
 --- function write data to file
 function utils.writeFile(path,data)
     local file = io.open(path, "w")
+    file:write(data)
+    file:close()
+end
+function utils.updateFile(path,data)
+    local file = io.open(path, "a")
     file:write(data)
     file:close()
 end
