@@ -18,10 +18,8 @@ local function backupdict(key,val,ttl,type)
 	val = tonumber(val) ~= nil and val or '"'..val..'"'
 	local str = '{"key": '..key..', "val": '..val..', "exp": '..exp..'},'
 	if type == 2 then
-		ngx.log(ngx.ERR,"\n\n\t\tNEWFILE: "..pathdb..t.cdnDomain.."\nSTR: "..str)
 		utils.writeFile(pathdb..t.cdnDomain, str)
-	else 
-		ngx.log(ngx.ERR,"\n\n\t\tUPDATEFILE: "..pathdb..t.cdnDomain.."\nSTR: "..str)
+	else
 		utils.updateFile(pathdb..t.cdnDomain, str)
 	end
 	return true
