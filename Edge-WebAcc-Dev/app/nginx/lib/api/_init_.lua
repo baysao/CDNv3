@@ -38,7 +38,7 @@ local function originGWWebAcc(data)
             end
 
             for oriIP, oriData in pairs (behavior["options"]["upstreams"]) do
-                if (oriData["priority"] == 0) then
+                if (tonumber(oriData["priority"]) == 0) then
                     svrRowhttp = "server "..oriIP..":"..httpPort.." fail_timeout=15s max_fails=3"
                     svrRowhttps = "server "..oriIP..":"..httpsPort.." fail_timeout=15s max_fails=3"
                 else
@@ -49,7 +49,7 @@ local function originGWWebAcc(data)
                     svrRowhttp = svrRowhttp .. " down;\n"
                     svrRowhttps = svrRowhttps .. " down;\n"
                 else
-                    if (oriData["priority"] == 0) then
+                    if (tonumber(oriData["priority"]) == 0) then
                         svrRowhttp = svrRowhttp .. " backup;\n"
                         svrRowhttps = svrRowhttps .. " backup;\n"
                     else
