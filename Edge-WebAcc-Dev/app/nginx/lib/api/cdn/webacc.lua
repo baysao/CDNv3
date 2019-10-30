@@ -37,7 +37,6 @@ local function buildNgxJson(data)
             'ssl_certificate_key conf.d/ssl/cdncert.key;\n'..
             tlsVersion..
             'location / {\n'..
-            "set $productId '"..data["productId"].."';\n"..
             "set $cdnId '"..data["cdnDomain"].."';\n"..
             "set $customerId '"..data["customerId"].."';\n"..
             "include conf.d/include/seg2-web.conf;\n"..
@@ -50,7 +49,6 @@ local function buildNgxJson(data)
             'ssl_certificate_key '..certPath..'/priv.key;\n'..
             tlsVersion..
             'location / {\n'..
-			"set $productId '"..data["productId"].."';\n"..
             "set $cdnId '"..data["cdnDomain"].."';\n"..
             "set $customerId '"..data["customerId"].."';\n"..
             "include conf.d/include/seg2-web.conf;\n"..
