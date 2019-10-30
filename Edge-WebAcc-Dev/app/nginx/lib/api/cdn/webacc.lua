@@ -33,8 +33,8 @@ local function buildNgxJson(data)
             'server {\n'..
             'include conf.d/include/seg1-http.conf;\n'..
             'server_name '..data["cdnDomain"]..';\n'..
-            'ssl_certificate conf.d/ssl/cdncert.crt;\n'..
-            'ssl_certificate_key conf.d/ssl/cdncert.key;\n'..
+            'ssl_certificate conf.d/ssl/cdncert/cert.crt;\n'..
+            'ssl_certificate_key conf.d/ssl/cdncert/priv.key;\n'..
             tlsVersion..
             'location / {\n'..
             "set $cdnId '"..data["cdnDomain"].."';\n"..
