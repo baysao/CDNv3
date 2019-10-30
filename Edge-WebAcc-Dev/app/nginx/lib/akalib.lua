@@ -6,7 +6,7 @@ local force_ttl = 345600
 local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 
 -- encoding
-function akalib.base64encode(data)
+local function base64encode(data)
     return ((data:gsub('.', function(x)
         local r,b='',x:byte()
         for i=8,1,-1 do r=r..(b%2^i-b%2^(i-1)>0 and '1' or '0') end
@@ -20,7 +20,7 @@ function akalib.base64encode(data)
 end
 
 -- decoding
-function akalib.base64decode(data)
+local function base64decode(data)
     data = string.gsub(data, '[^'..b..'=]', '')
     return (data:gsub('.', function(x)
         if (x == '=') then return '' end
@@ -49,7 +49,7 @@ function string:split(delimiter)
     return result
 end
 
-function akalib.urlencode(str)
+local function urlencode(str)
     if (str) then
         str = string.gsub (str, "\n", "\r\n")
         str = string.gsub (str, "([^%w ])",
@@ -79,11 +79,11 @@ local urldecode = function(url)
     return url:gsub("%%(%x%x)", hex_to_char)
 end
 
-function akalib.hexToDecimal(h)
+local function hexToDecimal(h)
     return tonumber(h, 16)
 end
 
-function akalib.decimalToHex(IN)
+local function decimalToHex(IN)
     local B,K,OUT,I,D=16,"0123456789ABCDEF","",0
     while IN>0 do
         I=I+1
@@ -101,20 +101,20 @@ local function tablelength(T)
 end
 
 -- checked string for concatenation
-function akalib.cs(s)
+local function cs(s)
     if s == nil then
         s = ""
     end
     return s
 end
 
-function akalib.matches(value, glob)
-    local pattern = akalib.globtopattern(glob)
-    return (akalib.cs(value)):match(pattern)
+local function matches(value, glob)
+    local pattern = globtopattern(glob)
+    return (cs(value)):match(pattern)
 end
 
 -- 1 January, 1970 00:00:01 GMT
-function akalib.expiryDateString(secs)
+local function expiryDateString(secs)
     local dt = os.date("!*t");
     if secs ~= nil and secs ~= "" then
         dt.sec = dt.sec + secs
@@ -122,7 +122,86 @@ function akalib.expiryDateString(secs)
     return os.date("%d %B %Y %H:%M:%S GMT", os.time(dt))
 end
 
-function akalib.globtopattern(g)
+-- unescape glob char
+local function unescape()
+	if c == '\\' then
+		i = i + 1; c = g:sub(i,i)
+		if c == '' then
+			p = '[^]'
+			return false
+		end
+	end
+	return true
+end
+
+-- escape pattern char
+local function escape(c)
+	return c:match("^%w$") and c or '%' .. c
+end
+
+-- Convert tokens at end of charset.
+local function charset_end()
+	while 1 do
+		if c == '' then
+			p = '[^]'
+			return false
+		elseif c == ']' then
+			p = p .. ']'
+			break
+		else
+			if not unescape() then break end
+			local c1 = c
+			i = i + 1; c = g:sub(i,i)
+			if c == '' then
+				p = '[^]'
+				return false
+			elseif c == '-' then
+				i = i + 1; c = g:sub(i,i)
+				if c == '' then
+					p = '[^]'
+					return false
+				elseif c == ']' then
+					p = p .. escape(c1) .. '%-]'
+					break
+				else
+					if not unescape() then break end
+					p = p .. escape(c1) .. '-' .. escape(c)
+				end
+			elseif c == ']' then
+				p = p .. escape(c1) .. ']'
+				break
+			else
+				p = p .. escape(c1)
+				i = i - 1 -- put back
+			end
+		end
+		i = i + 1; c = g:sub(i,i)
+	end
+	return true
+end
+
+-- Convert tokens in charset.
+local function charset()
+	i = i + 1; c = g:sub(i,i)
+	if c == '' or c == ']' then
+		p = '[^]'
+		return false
+	elseif c == '^' or c == '!' then
+		i = i + 1; c = g:sub(i,i)
+		if c == ']' then
+			-- ignored
+		else
+			p = p .. '[^'
+			if not charset_end() then return false end
+		end
+	else
+		p = p .. '['
+		if not charset_end() then return false end
+	end
+	return true
+end
+
+local function globtopattern(g)
     -- Some useful references:
     -- - apr_fnmatch in Apache APR.  For example,
     --   http://apr.apache.org/docs/apr/1.3/group__apr__fnmatch.html
@@ -131,85 +210,6 @@ function akalib.globtopattern(g)
     local p = "^"  -- pattern being built
     local i = 0    -- index in g
     local c        -- char at index i in g.
-
-    -- unescape glob char
-    local function unescape()
-        if c == '\\' then
-            i = i + 1; c = g:sub(i,i)
-            if c == '' then
-                p = '[^]'
-                return false
-            end
-        end
-        return true
-    end
-
-    -- escape pattern char
-    local function escape(c)
-        return c:match("^%w$") and c or '%' .. c
-    end
-
-    -- Convert tokens at end of charset.
-    local function charset_end()
-        while 1 do
-            if c == '' then
-                p = '[^]'
-                return false
-            elseif c == ']' then
-                p = p .. ']'
-                break
-            else
-                if not unescape() then break end
-                local c1 = c
-                i = i + 1; c = g:sub(i,i)
-                if c == '' then
-                    p = '[^]'
-                    return false
-                elseif c == '-' then
-                    i = i + 1; c = g:sub(i,i)
-                    if c == '' then
-                        p = '[^]'
-                        return false
-                    elseif c == ']' then
-                        p = p .. escape(c1) .. '%-]'
-                        break
-                    else
-                        if not unescape() then break end
-                        p = p .. escape(c1) .. '-' .. escape(c)
-                    end
-                elseif c == ']' then
-                    p = p .. escape(c1) .. ']'
-                    break
-                else
-                    p = p .. escape(c1)
-                    i = i - 1 -- put back
-                end
-            end
-            i = i + 1; c = g:sub(i,i)
-        end
-        return true
-    end
-
-    -- Convert tokens in charset.
-    local function charset()
-        i = i + 1; c = g:sub(i,i)
-        if c == '' or c == ']' then
-            p = '[^]'
-            return false
-        elseif c == '^' or c == '!' then
-            i = i + 1; c = g:sub(i,i)
-            if c == ']' then
-                -- ignored
-            else
-                p = p .. '[^'
-                if not charset_end() then return false end
-            end
-        else
-            p = p .. '['
-            if not charset_end() then return false end
-        end
-        return true
-    end
 
     -- Convert tokens.
     while 1 do
@@ -238,19 +238,19 @@ function akalib.globtopattern(g)
 end
 
 -- check clientIP in pre-defined range or not
-function akalib.ipInRange(clientIP,range)
+local function ipInRange(clientIP,range)
     -- declare cidr
     local cidr = require("libcidr-ffi")
     return cidr.contains(cidr.from_str(range), cidr.from_str(clientIP))
 end
 
-function akalib.init()
+local function init()
     -- ################ vars for reference in criteria and behaviours
     ngx.ctx.aka_request_scheme = ngx.var.scheme
     ngx.ctx.aka_request_host = ngx.var.host
     ngx.ctx.aka_request_path = ngx.var.uri
     ngx.ctx.aka_request_method = ngx.var.request_method
-    ngx.ctx.aka_request_file_extension_all = akalib.cs(ngx.ctx.aka_request_path:match("^.+(%..+)$"))
+    ngx.ctx.aka_request_file_extension_all = cs(ngx.ctx.aka_request_path:match("^.+(%..+)$"))
     ngx.ctx.aka_request_file_extension = ngx.ctx.aka_request_file_extension_all:gsub("%.", "")
     ngx.ctx.aka_request_uri_parts = ngx.ctx.aka_request_path:split("/")
     ngx.ctx.aka_request_file_name = ngx.ctx.aka_request_uri_parts[tablelength(ngx.ctx.aka_request_uri_parts)]
@@ -269,13 +269,13 @@ function akalib.init()
     -- ngx.log(ngx.ERR,
     -- "### incoming request details >> \n" ..
     -- "--------------------------------------------------\n" ..
-    -- "aka_request_scheme: " .. akalib.cs(ngx.ctx.aka_request_scheme) .. "\n" ..
-    -- "aka_request_method: " ..akalib.cs(ngx.ctx.aka_request_method) .. "\n" ..
-    -- "aka_request_host: " .. akalib.cs(ngx.ctx.aka_request_host) .. "\n" ..
-    -- "aka_request_path: " .. akalib.cs(ngx.ctx.aka_request_path) .. "\n" ..
-    -- "aka_request_file_extension: " .. akalib.cs(ngx.ctx.aka_request_file_extension) .. "\n" ..
-    -- "aka_request_file_name: " .. akalib.cs(ngx.ctx.aka_request_file_name) .. "\n" ..
-    -- "aka_request_qs: " .. akalib.cs(ngx.ctx.aka_request_qs) .. "\n" ..
+    -- "aka_request_scheme: " .. cs(ngx.ctx.aka_request_scheme) .. "\n" ..
+    -- "aka_request_method: " ..cs(ngx.ctx.aka_request_method) .. "\n" ..
+    -- "aka_request_host: " .. cs(ngx.ctx.aka_request_host) .. "\n" ..
+    -- "aka_request_path: " .. cs(ngx.ctx.aka_request_path) .. "\n" ..
+    -- "aka_request_file_extension: " .. cs(ngx.ctx.aka_request_file_extension) .. "\n" ..
+    -- "aka_request_file_name: " .. cs(ngx.ctx.aka_request_file_name) .. "\n" ..
+    -- "aka_request_qs: " .. cs(ngx.ctx.aka_request_qs) .. "\n" ..
     -- "--------------------------------------------------\n"
     -- )
 
@@ -301,10 +301,10 @@ function akalib.init()
     varMap["AK_PM_CACHEABLE_OBJECT"] = function() return (ngx.var.ngx.ctx.aka_cache_ttl_seconds > 0) end
 
     -- The incoming request’s URL path, without filename and extension.
-    varMap["AK_BASE_URL"] = function() return akalib.basePath(ngx.ctx.aka_request_path) end
+    varMap["AK_BASE_URL"] = function() return basePath(ngx.ctx.aka_request_path) end
 
     -- Client IP address as seen by the Akamai server, possibly overridden by X-Forwarded-For or Akamai-Client-IP request headers.
-    varMap["AK_CLIENT_IP"] = function() return akalib.trueClientIp() end
+    varMap["AK_CLIENT_IP"] = function() return trueClientIp() end
 
     -- The client IP address as seen by the Akamai server, ignoring any request headers.
     varMap["AK_CLIENT_REAL_IP"] = function() return ngx.var.remote_addr end
@@ -328,7 +328,7 @@ function akalib.init()
     varMap["AK_CURRENT_TIME"] = function() return ngx.time() end
 
     -- The hostname without the initial subdomain, such as example.com when requesting www.example.com.
-    varMap["AK_DOMAIN"] = function() return akalib.hostDomain(ngx.ctx.aka_request_host) end
+    varMap["AK_DOMAIN"] = function() return hostDomain(ngx.ctx.aka_request_host) end
 
     -- The filename extension of the incoming request.
     varMap["AK_EXTENSION"] = function() return ngx.ctx.aka_request_file_extension end
@@ -403,7 +403,7 @@ function akalib.init()
     -- #### START akamaiFunctions.lua
 end
 -- executed after all criteria and behavior are evaluated to apply final actions
-function akalib.finalActions()
+local function finalActions()
 
     -- ngx.var.aka_gzip = ngx.ctx.aka_gzip
 
@@ -515,7 +515,7 @@ function akalib.finalActions()
     end
 end
 
-function akalib.mapValue(val)
+local function mapValue(val)
     if val == nil then
         return ""
     end
@@ -527,19 +527,19 @@ function akalib.mapValue(val)
     end
 end
 
-ngx.ctx["cs"] = cs
-ngx.ctx["mapValue"] = mapValue
+-- ngx.ctx["cs"] = cs
+-- ngx.ctx["mapValue"] = mapValue
 
-function akalib.getVar(var)
+local function getVar(var)
     local fn = ngx.ctx.varMap[var]
     if fn ~= nil then
         return fn()
     end
 end
 
-function akalib.getVarNumber(var)
+local function getVarNumber(var)
     local result
-    local varString = akalib.getVar(var)
+    local varString = getVar(var)
     if not tonumber(varString) then
         result = -1
     else
@@ -548,13 +548,13 @@ function akalib.getVarNumber(var)
     return result
 end
 
-function akalib.swapVars(value)
+local function swapVars(value)
     local result = value
     for token in string.gmatch( value, "(%{%{[^%.]*%.[^%}]*%}%})" ) do
         -- ngx.log(ngx.ERR, token)
         local var = string.match( token, "%.([^%}]*)%}" )
 
-        local replacement = akalib.getVar(var)
+        local replacement = getVar(var)
 
         if replacement ~= nil then
             ngx.log(ngx.ERR, "replacing var: " .. token .. " with [" .. replacement .. "]")
@@ -566,12 +566,12 @@ function akalib.swapVars(value)
     end
     -- recurse if a var contained a var..
     if result:match("(%{%{[^%.]*%.[^%}]*%}%})" ) then
-        result = akalib.swapVars(result)
+        result = swapVars(result)
     end
     return result;
 end
 
-function akalib.hostDomain(hostname)
+local function hostDomain(hostname)
     local parts = hostname:split(".")
 
     if #parts > 2 then
@@ -587,7 +587,7 @@ function akalib.hostDomain(hostname)
 
 end
 
-function akalib.basePath(requestpath)
+local function basePath(requestpath)
     local parts = requestpath:split("/")
 
     local result = ""
@@ -598,7 +598,7 @@ function akalib.basePath(requestpath)
 
 end
 
-function akalib.trueClientIp()
+local function trueClientIp()
     if ngx.header["X-Forwarded-For"] ~= nil then
         return ngx.header["X-Forwarded-For"]
     end
@@ -608,20 +608,20 @@ function akalib.trueClientIp()
     return ngx.var.remote_addr
 end
 
-function akalib.transformVariable(oldValue, options)
+local function transformVariable(oldValue, options)
 
     local newValue
     local transformers = { }
 
     -- arithmetic
     transformers['NONE'] = function(val, opts) return val end
-    transformers['ADD'] = function(val, opts) return tonumber(val) + tonumber(akalib.swapVars(opts.operandOne)) end
-    transformers['SUBTRACT'] = function(val, opts) return tonumber(val) - tonumber(akalib.swapVars(opts.operandOne)) end
+    transformers['ADD'] = function(val, opts) return tonumber(val) + tonumber(swapVars(opts.operandOne)) end
+    transformers['SUBTRACT'] = function(val, opts) return tonumber(val) - tonumber(swapVars(opts.operandOne)) end
     transformers['MINUS'] = function(val, opts) return tonumber(val) * -1 end
-    transformers['MULTIPLY'] = function(val, opts) return tonumber(val) * tonumber(akalib.swapVars(opts.operandOne)) end
-    transformers['DIVIDE'] = function(val, opts) return tonumber(val) / tonumber(akalib.swapVars(opts.operandOne)) end
-    transformers['MODULO'] = function(val, opts) return tonumber(val) % tonumber(akalib.swapVars(opts.operandOne)) end
-    -- TODO: EXTRACT_PARAM + use "akalib.swapVars(paramName)", "separator"
+    transformers['MULTIPLY'] = function(val, opts) return tonumber(val) * tonumber(swapVars(opts.operandOne)) end
+    transformers['DIVIDE'] = function(val, opts) return tonumber(val) / tonumber(swapVars(opts.operandOne)) end
+    transformers['MODULO'] = function(val, opts) return tonumber(val) % tonumber(swapVars(opts.operandOne)) end
+    -- TODO: EXTRACT_PARAM + use "swapVars(paramName)", "separator"
 
     -- string
     transformers['LOWER'] = function(val, opts) return string.lower(val) end
@@ -629,18 +629,18 @@ function akalib.transformVariable(oldValue, options)
     transformers['STRING_LENGTH'] = function(val, opts) return string.len(val) end
     transformers['REMOVE_WHITESPACE'] = function(val, opts) return string.gsub(val, "%s+", "") end
     transformers['TRIM'] = function(val, opts) return string.gsub(val, "^%s*(.-)%s*$", "%1") end
-    transformers['SUBSTITUTE'] = function(val, opts) return string.gsub(val, opts.regex, akalib.swapVars(opts.replacement)) end
+    transformers['SUBSTITUTE'] = function(val, opts) return string.gsub(val, opts.regex, swapVars(opts.replacement)) end
     -- TODO+ use "regex", "replacement", "caseSensitive", "globalSubstitution"
     -- "replacement" supports group capture replacement via $1, $2 … $n
 
     transformers['SUBSTRING'] =
     function(val, opts)
-        return string.sub(val, tonumber(akalib.swapVars(opts.startIndex)), tonumber(akalib.swapVars(opts.endIndex)))
+        return string.sub(val, tonumber(swapVars(opts.startIndex)), tonumber(swapVars(opts.endIndex)))
     end
 
     transformers['STRING_INDEX'] =
     function(val, opts)
-        local result = string.find(val, urldecode(akalib.swapVars(opts.subString)))
+        local result = string.find(val, urldecode(swapVars(opts.subString)))
         if result == nil then
             result = -1
         end
@@ -648,7 +648,7 @@ function akalib.transformVariable(oldValue, options)
     end
 
     -- encoding and decoding
-    transformers['URL_ENCODE'] = function(val, opts) return akalib.urlencode(val) end -- TODO: exceptChars, forceChars
+    transformers['URL_ENCODE'] = function(val, opts) return urlencode(val) end -- TODO: exceptChars, forceChars
     transformers['URL_DECODE'] = function(val, opts) return urldecode(val) end
     transformers['HEX_ENCODE'] = function(val, opts) return string.tohex(val) end
     transformers['HEX_DECODE'] = function(val, opts) return string.fromhex(val) end
@@ -658,13 +658,13 @@ function akalib.transformVariable(oldValue, options)
     -- TODO: BITWISE_AND, BITWISE_OR, BITWISE_XOR + use "operandOne" BITWISE_NOT
 
     -- numeric conversion
-    transformers['DECIMAL_TO_HEX'] = function(val, opts) return akalib.decimalToHex(val) end
-    transformers['HEX_TO_DECIMAL'] = function(val, opts) return akalib.hexToDecimal(val) end
+    transformers['DECIMAL_TO_HEX'] = function(val, opts) return decimalToHex(val) end
+    transformers['HEX_TO_DECIMAL'] = function(val, opts) return hexToDecimal(val) end
 
     -- encoding/decoding
     -- TODO: DECRYPT, ENCRYPT
-    transformers['BASE_64_ENCODE'] = function(val, opts) return akalib.base64encode(val) end
-    transformers['BASE_64_DECODE'] = function(val, opts) return akalib.base64decode(val) end
+    transformers['BASE_64_ENCODE'] = function(val, opts) return base64encode(val) end
+    transformers['BASE_64_DECODE'] = function(val, opts) return base64decode(val) end
 
     -- hash
     -- TODO: SHA_1, SHA_256, MD5, HMAC, HASH
@@ -688,6 +688,27 @@ function akalib.transformVariable(oldValue, options)
 
     return newValue
 end
+
+akalib.base64encode = base64encode
+akalib.base64decode = base64decode
+akalib.urlencode = urlencode
+akalib.hexToDecimal = hexToDecimal
+akalib.decimalToHex = decimalToHex
+akalib.cs = cs
+akalib.matches = matches
+akalib.expiryDateString = expiryDateString
+akalib.globtopattern = globtopattern
+akalib.ipInRange = ipInRange
+akalib.init = init
+akalib.finalActions = finalActions
+akalib.mapValue = mapValue
+akalib.getVar = getVar
+akalib.getVarNumber = getVarNumber
+akalib.swapVars = swapVars
+akalib.hostDomain = hostDomain
+akalib.basePath = basePath
+akalib.trueClientIp = trueClientIp
+akalib.transformVariable = transformVariable
 
 return akalib
 -- #### END akamaiFunctions.lua
