@@ -4,18 +4,21 @@ local lfs = require("lfs")
 local path = require("path")
 local io = require("io")
 local os = require("os")
-function utils.mkdir(path)
+local function mkdir(path)
     if (lfs.attributes(path) == nil) then
-        utils.mkdir(string.gsub(path,"/[^/]+/?$",""))
+        mkdir(string.gsub(path,"/[^/]+/?$",""))
         return lfs.mkdir(path)
     end
     return true
 end
-function utils.rm( filePath )
+local function rm( filePath )
     return path.remove(filePath)
 end
+local function isExisted(path)
+    return lfs.attributes(path)
+end
 --- function remove dir
-function utils.rmdir(p)
+local function rmdir(p)
     path.each(path.join(p,"*"), function(P)
         path.remove(P)
     end,{
@@ -28,18 +31,18 @@ function utils.rmdir(p)
 end
 
 --- function write data to file
-function utils.writeFile(path,data)
+local function writeFile(path,data)
     local file = io.open(path, "w")
     file:write(data)
     file:close()
 end
-function utils.updateFile(path,data)
+local function updateFile(path,data)
     local file = io.open(path, "a")
     file:write(data)
     file:close()
 end
 
-function utils.readFile(path)
+local function readFile(path)
     local file = io.open(path,"rb")
     local data = file:read("*all")
     file:close()
@@ -47,7 +50,7 @@ function utils.readFile(path)
 end
 
 --- Convert a lua table into a lua syntactically correct string
-function utils.table_to_string(tbl)
+local function table_to_string(tbl)
     local result = "{"
     for k, v in pairs(tbl) do
         -- Check the key type (ignore any numerical keys - assume its an array)
@@ -57,7 +60,7 @@ function utils.table_to_string(tbl)
 
         -- Check the value type
         if type(v) == "table" then
-            result = result..utils.table_to_string(v)
+            result = result..table_to_string(v)
         elseif type(v) == "boolean" then
             result = result..tostring(v)
         else
@@ -73,7 +76,7 @@ function utils.table_to_string(tbl)
 end
 
 --- Get Default Global Values
-function utils.defaultVal(val)
+local function defaultVal(val)
     local valArray = {
 --        ["generatedPath"] = "/app/sites/solacdn/sites/solacdn/cdn/nginx/",
         ["generatedPath"] = "/app/nginx/",
@@ -85,7 +88,7 @@ function utils.defaultVal(val)
     return valArray[val]
 end
 
-function utils.splitString(str,delimiter)
+local function splitString(str,delimiter)
     local result = { }
     local from  = 1
     local delim_from, delim_to = string.find( str, delimiter, from  )
@@ -98,10 +101,22 @@ function utils.splitString(str,delimiter)
     return result
 end
 
-function utils.makeLua(generatedPath,outputName, srcName, type)
-   os.execute(utils.defaultVal("akamaiNgxPath").." luapath="..generatedPath..outputName..".lua src="..generatedPath..srcName..".json type="..type)
+local function makeLua(generatedPath,outputName, srcName, type)
+   os.execute(defaultVal("akamaiNgxPath").." luapath="..generatedPath..outputName..".lua src="..generatedPath..srcName..".json type="..type)
    -- os.execute("/build/openresty/luajit/bin/luajit -b "..generatedPath..outputName..".lua.s "..generatedPath..outputName..".lua")
    -- path.remove(generatedPath..outputName..".lua.s")
 end
+
+utils.mkdir = mkdir
+utils.rm = rm
+utils.rmdir = rmdir
+utils.isExisted = isExisted
+utils.writeFile = writeFile
+utils.updateFile = updateFile
+utils.readFile = readFile
+utils.table_to_string = table_to_string
+utils.defaultVal = defaultVal
+utils.splitString = splitString
+utils.makeLua = makeLua
 
 return utils
