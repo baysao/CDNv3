@@ -43,10 +43,10 @@ elseif ngx.req.get_method() == "POST" and t.cert ~= nil then
 	if mkdstt == true then
 		-- ngx.log(ngx.ERR, t.key)
 		utils.writeFile(pathssl .. "priv.key", t.key)
-		utils.writeFile(pathssl .. "cert.pem", t.cert .. "\n" .. t.caChain)
+		utils.writeFile(pathssl .. "cert.crt", t.cert .. "\n" .. t.caChain)
 
 		local f1=io.open(pathssl .. "priv.key","r")
-		local f2=io.open(pathssl .. "cert.pem","r")
+		local f2=io.open(pathssl .. "cert.crt","r")
 		if f1==nil or f2==nil then
 			ngx.status = 400
 	    	ngx.header["content-type"] = "application/json"

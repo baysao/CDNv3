@@ -46,8 +46,8 @@ local function buildNgxJson(data)
             'server {\n'..
             'include conf.d/include/seg1-http.conf;\n'..
             'server_name '..table.concat(data["cName"]," ")..';\n'..
-            'ssl_certificate '..certPath..'.crt;\n'..
-            'ssl_certificate_key '..certPath..'.key;\n'..
+            'ssl_certificate '..certPath..'/cert.crt;\n'..
+            'ssl_certificate_key '..certPath..'/priv.key;\n'..
             tlsVersion..
             'location / {\n'..
 			"set $productId '"..data["productId"].."';\n"..
