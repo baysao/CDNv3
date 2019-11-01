@@ -108,11 +108,6 @@ local function cs(s)
     return s
 end
 
-local function matches(value, glob)
-    local pattern = globtopattern(glob)
-    return (cs(value)):match(pattern)
-end
-
 -- 1 January, 1970 00:00:01 GMT
 local function expiryDateString(secs)
     local dt = os.date("!*t");
@@ -243,7 +238,10 @@ local function ipInRange(clientIP,range)
     local cidr = require("libcidr-ffi")
     return cidr.contains(cidr.from_str(range), cidr.from_str(clientIP))
 end
-
+local function matches(value, glob)
+    local pattern = globtopattern(glob)
+    return (cs(value)):match(pattern)
+end
 local function init()
     -- ################ vars for reference in criteria and behaviours
     ngx.ctx.aka_request_scheme = ngx.var.scheme
@@ -286,6 +284,7 @@ local function init()
     ngx.ctx.aka_request_method_status = { }
     ngx.ctx.aka_request_method_status["GET"] = "ALLOW"
     ngx.ctx.aka_request_method_status["HEAD"] = "ALLOW"
+    ngx.ctx.aka_request_method_status["POST"] = "ALLOW"
 
     -- #### END utils.lua
     -- ### Generated valueMap from valueMap.local.json and passed in valueMap..
