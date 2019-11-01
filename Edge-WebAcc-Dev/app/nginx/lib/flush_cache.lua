@@ -6,6 +6,13 @@ local pathdb = utils.defaultVal("ngx_path").."dbcacheversion/"
 -- if force_ttl = nil, use t.ttl
 local force_ttl = 345600
 
+local function responseMsg( errcode,msg )
+	ngx.status = errcode
+	ngx.header["content-type"] = "application/json"
+	ngx.print('{"code": '..errcode..', "errorMsg": "'..msg..'"}')
+	ngx.exit(errcode)
+end
+
 ngx.req.read_body()
 local request_body = ngx.req.get_body_data()  
 local t = cjson.decode(request_body)
@@ -26,6 +33,9 @@ local function backupdict(key,val,ttl,type)
 end
 if t.cdnDomain and t.patterns and t.version and t.ttl then
 	local dict = ngx.shared[t.cdnDomain .. "_pattern"]
+	if not dict then
+		responseMsg(404,"Flush cache failed. cdnDomain not existed in system.")
+	end
 	local index = dict:get("size") or 0
 	t.ttl = force_ttl and force_ttl or tonumber(t.ttl)
 	if t.type == "ALL" then
@@ -48,10 +58,8 @@ if t.cdnDomain and t.patterns and t.version and t.ttl then
 			local ind_ins = dict:set(index,p,t.ttl) and backupdict(index,p,t.ttl,1)
 			local size_update = dict:set("size",index,0) and backupdict("size",index,0,1)
 			if not pat_ins or not ind_ins or not size_update then
-				ngx.status = 403
 				local atpos = (pat_ins and "" or "[version]") .. (ind_ins and "" or "[index]") .. (size_update and "" or "[size]")
-				ngx.print('{"code": 403, "errorMsg": "Flush cache failed with pattern=['..p..']. '..atpos..'"}')
-				return ngx.exit(403)
+				responseMsg(403,'Flush cache failed with pattern=['..p..']. '..atpos)
 			end
 		end
 		if cache_version then
@@ -61,24 +69,16 @@ if t.cdnDomain and t.patterns and t.version and t.ttl then
 		for _,p in pairs(t.patterns) do
 			local fixurl_ins = dict:set(p,t.version,t.ttl) and backupdict(p,t.version,t.ttl,1)
 			if not fixurl_ins then
-				ngx.status = 403
-				ngx.print('{"code": 403, "errorMsg": "Flush cache failed with URI=['..p..']."}')
-				return ngx.exit(403)
+				responseMsg(403,'Flush cache failed with URI=['..p..'].')
 			end
 			if cache_version then
 				local cupdate, cuperr = cache_version:set(p,t.version,t.ttl)
 			end
 		end
 	else
-		ngx.status = 400
-		ngx.print('{"code": 400, "errorMsg": "Flush cache failed. Bad method type."}')
-		return ngx.exit(400)
+		responseMsg(400,"Flush cache failed. Bad method type.")
 	end
-
-	ngx.print('{"code": 200, "errorMsg": "Flush cache successfully."}')
-	return ngx.exit(200)
+	responseMsg(200,"Flush cache successfully.")
 else
-	ngx.status = 400
-	ngx.print('{"code": 400, "errorMsg": "Missing param."}')
-	return ngx.exit(400)
+	responseMsg(400, "Missing param.")
 end
