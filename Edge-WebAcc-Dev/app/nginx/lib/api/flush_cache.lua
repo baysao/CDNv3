@@ -18,6 +18,9 @@ local request_body = ngx.req.get_body_data()
 local t = cjson.decode(request_body)
 local cache_version = ngx.shared[t.cdnDomain .. "_version"]
 local function backupdict(key,val,ttl,type)
+	if (not utils.isExisted(pathdb)) then
+		utils.mkdir(pathdb)
+	end
 	-- type 2: newfile, clear old file
 	-- type 1: update file
 	local exp = tonumber(ttl) + os.time()
