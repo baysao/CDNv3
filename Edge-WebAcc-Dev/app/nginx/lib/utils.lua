@@ -4,6 +4,7 @@ local lfs = require("lfs")
 local path = require("path")
 local io = require("io")
 local os = require("os")
+local http = require("resty.http")
 local function mkdir(path)
     if (lfs.attributes(path) == nil) then
         mkdir(string.gsub(path,"/[^/]+/?$",""))
@@ -78,12 +79,9 @@ end
 --- Get Default Global Values
 local function defaultVal(val)
     local valArray = {
---        ["generatedPath"] = "/app/sites/solacdn/sites/solacdn/cdn/nginx/",
-        ["generatedPath"] = "/app/nginx/",
---        ["akamaiNgxPath"] = "/app/sites/solacdn/sites/solacdn/confGenerator/akamaiNginx",
+        ["generatedPath"] = "/app/edgeconf/",
         ["akamaiNgxPath"] = "/app/nginx/akamaiNginx",
 		["ngx_path"] = "/app/nginx/",
-        ["nodePath"] = "/app/asdf/installs/nodejs/10.15.2/bin/node"
     }
     return valArray[val]
 end
@@ -107,6 +105,26 @@ local function makeLua(generatedPath,outputName, srcName, type)
    -- path.remove(generatedPath..outputName..".lua.s")
 end
 
+local function apiCall(server,port,uri,method,data)
+	local headers = {
+		["content-type"] = "application/json"
+	}
+	local httpc = http.new()
+	httpc:connect(server, port)
+	local res, err = httpc:request({
+			  path = uri,
+			  method = method,
+			  headers = headers,
+			  body = data
+		  })
+	if (res) then
+		return res:read_body(), nil
+	else
+		return nil, err
+	end
+end
+
+
 utils.mkdir = mkdir
 utils.rm = rm
 utils.rmdir = rmdir
@@ -118,5 +136,6 @@ utils.table_to_string = table_to_string
 utils.defaultVal = defaultVal
 utils.splitString = splitString
 utils.makeLua = makeLua
+utils.apiCall = apiCall
 
 return utils
