@@ -1,0 +1,26 @@
+#!/usr/bin/python3
+import datetime
+import requests
+
+INDEX_NAME="edgelog"
+INDEX_TYPE="edgelog"
+NESTED_FILE="/app/cronapp/nested.json"
+
+datedata = datetime.date.today() + datetime.timedelta(days = 1) 
+#datedata = datetime.now()
+datefile = str(datedata.year) + "." + str(datedata.strftime('%m')) + "." + str(datedata.strftime('%d'))
+
+def put(url,file):
+	headers = {'Content-Type' : 'application/json'}
+	try:
+		r = requests.put(url, data=open(file, 'rb'), headers=headers)
+		return r
+	except:
+		return False
+
+
+
+urles = "http://203.0.113.131:9201/centre_"+INDEX_NAME+"-"+datefile
+print(urles)
+init_data = put(urles,NESTED_FILE)
+print(init_data.text)
