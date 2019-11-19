@@ -1,0 +1,84 @@
+{
+   "settings": {
+      "number_of_shards": "6",
+      "number_of_replicas": "1"
+   },
+   "mappings": {
+      "edgelog": {
+         "properties": {
+            "filetype": {
+               "type": "nested",
+               "properties": {
+                  "key": {
+                     "type": "text",
+                     "fielddata": true
+                  },
+                  "doc_count": {
+                     "type": "long"
+                  }
+               }
+            },
+            "cache_status_ratio": {
+               "type": "nested",
+               "properties": {
+                  "key": {
+                     "type": "text",
+                     "fielddata": true
+                  },
+                  "doc_count": {
+                     "type": "long"
+                  }
+               }
+            },
+            "http_status_ratio": {
+               "type": "nested",
+               "properties": {
+                  "key": {
+                     "type": "integer"
+                  },
+                  "doc_count": {
+                     "type": "long"
+                  }
+               }
+            },
+            "referers": {
+               "type": "nested",
+               "properties": {
+                  "key": {
+                     "type": "text",
+                     "fielddata": true
+                  },
+                  "doc_count": {
+                     "type": "long"
+                  }
+               }
+            },
+            "uris": {
+               "type": "nested",
+               "properties": {
+                  "key": {
+                     "type": "text",
+                     "fielddata": true
+                  },
+                  "doc_count": {
+                     "type": "long"
+                  }
+               }
+            },
+            "location": {
+               "type": "nested",
+               "properties": {
+                  "key": {
+                     "type": "text",
+                     "fielddata": true
+                  },
+                  "doc_count": {
+                     "type": "long"
+                  }
+               }
+            }
+         }
+      }
+   }
+}
+
