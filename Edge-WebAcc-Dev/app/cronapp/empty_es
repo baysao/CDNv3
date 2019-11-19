@@ -1,8 +1,0 @@
-#!/bin/bash
-
-curl -XDELETE 'http://203.0.113.134:9201/*'
-curl -XDELETE 'http://203.0.113.131:9201/*'
-
-rm -f /app/nginx/logs/edgelog/*.log
-rm -f /app/nginx/logs/edgelog/imported/*
-/usr/bin/python3 /app/cronapp/init_centrelog_today
