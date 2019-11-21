@@ -81,7 +81,7 @@ def es_cdnIdList(esqueue,epochFr,epochTo):
 			"referers": cdnId["referer"]["buckets"],
 			"uris": cdnId["uri"]["buckets"],
 			"filetype": cdnId["filetype"]["buckets"],
-			"cdnSpeed": cdnId["speed"]["value"]/60,
+			"cdnSpeed": cdnId["speed"]["value"]*8/60,
 			"avgSpeed": cdnId["avgspeed"]["value"]
 		}
 		jsonout = json.dumps(dataCdn).replace('""','"-"')

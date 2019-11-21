@@ -107,20 +107,19 @@ local function makeLua(generatedPath,outputName, srcName, type)
    -- path.remove(generatedPath..outputName..".lua.s")
 end
 
-local function apiCall(server,port,uri,method,data)
+local function apiCall(scheme,server,port,uri,method,data)
 	local headers = {
 		["content-type"] = "application/json"
 	}
 	local httpc = http.new()
-	httpc:connect(server, port)
-	local res, err = httpc:request({
-			  path = uri,
-			  method = method,
-			  headers = headers,
-			  body = data
+	local res, err = httpc:request_uri(scheme.."://"..server..":"..port..uri,{
+			method = method,
+			headers = headers,
+			body = data,
+			ssl_verify = false
 		  })
 	if (res) then
-		return res:read_body(), res.status, nil
+		return res.body, res.status, nil
 	else
 		return nil, nil, err
 	end
