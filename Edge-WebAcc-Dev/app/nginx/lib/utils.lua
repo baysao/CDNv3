@@ -20,15 +20,17 @@ local function isExisted(path)
 end
 --- function remove dir
 local function rmdir(p)
-    path.each(path.join(p,"*"), function(P)
-        path.remove(P)
-    end,{
-        param = "f";   -- request full path
-        delay = true;   -- use snapshot of directory
-        recurse = true; -- include subdirs
-        reverse = true; -- subdirs at first
-    })
-    path.remove(p)
+	if (isExisted(p)) then
+		path.each(path.join(p,"*"), function(P)
+			path.remove(P)
+		end,{
+			param = "f";   -- request full path
+			delay = true;   -- use snapshot of directory
+			recurse = true; -- include subdirs
+			reverse = true; -- subdirs at first
+		})
+		path.remove(p)
+	end
 end
 
 --- function write data to file
@@ -118,9 +120,9 @@ local function apiCall(server,port,uri,method,data)
 			  body = data
 		  })
 	if (res) then
-		return res:read_body(), nil
+		return res:read_body(), res.status, nil
 	else
-		return nil, err
+		return nil, nil, err
 	end
 end
 
