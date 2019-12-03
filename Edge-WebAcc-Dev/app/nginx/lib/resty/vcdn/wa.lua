@@ -40,9 +40,14 @@ local function resize( i, width, height )
     logdebug("Scale resolution function.")
     if (width == nil and height == nil) or (width == "-1" and height == "-1") then
         logdebug("Re-set resolution down to Full HD")
+		-- if (data_img == nil) then
+			-- TYPESHEET["getSize"](datatest)
+		-- end
+        -- width = data_img[TYPESHEET["width"]]
+        -- height = data_img[TYPESHEET["height"]]
+		height = TYPESHEET["getSize"](datatest, TYPESHEET["height"])
         width = TYPESHEET["getSize"](datatest, TYPESHEET["width"])
-        height = TYPESHEET["getSize"](datatest, TYPESHEET["height"])
-        logdebug("width=" .. width)
+		logdebug("width=" .. width)
         logdebug("height=" .. height)
         local ratio = nil
         max_height = 1080
@@ -58,6 +63,11 @@ local function resize( i, width, height )
         logdebug("width/height not nil.")
         origin_height = TYPESHEET["getSize"](datatest, TYPESHEET["height"])
         origin_width = TYPESHEET["getSize"](datatest, TYPESHEET["width"])
+		-- if (data_img == nil) then
+			-- TYPESHEET["getSize"](datatest)
+		-- end
+        -- origin_width = data_img[TYPESHEET["width"]]
+        -- origin_height = data_img[TYPESHEET["height"]]
         if width == nil or width == "-1" then
             hratio = height/origin_height
             width = origin_width*hratio
@@ -150,20 +160,20 @@ local function load_image_from_blob( imgbody )
     local flagCon = nil
     local flagQu = nil
     local flagRe = nil
-    local function resize_compatible( _self, w , h )
+    local function resize_compatible( w , h )
         if w == nil then w = "-1" end
         if h == nil then h = "-1" end
         flagRe = w..":"..h
     end
-    local function quality( _self, q )
+    local function quality(q )
         flagQu = q
     end
-    local function convert_webp(_self)
+    local function convert_webp()
         flagCon = "webp"
     end
     ----------/subfunct----------
     ----------processfunc----------
-    local function get_blob(_self)
+    local function get_blob()
         logdebug("get_blob funct")
         logdebug(flagRe)
         logdebug(flagCon)
@@ -192,14 +202,19 @@ local function load_image_from_blob( imgbody )
             img.compress.speed = 10
         end
         if flagCon then
-            return convert(img, flagCon)
+            local imgConvert = convert(img, flagCon)
+			img.free()
+			return imgConvert
         else
             logdebug(img)
             -- ngx.print(img:get_blob())
-            return TYPESHEET["callFunc"]("compress",img)
+            -- return TYPESHEET["callFunc"]("compress",img)
+			local imgCompressed = TYPESHEET["callFunc"]("compress",img)
+			img.free()
+			return imgCompressed
         end
     end
-    local function get_blob_compatible(_self)
+    local function get_blob_compatible()
         logdebug("blob compatible function")
         if ngx.var.ua_device == "mobile" or ngx.var.ua_device == "tablet" then
             if flagRe == nil or flagRe == "-1:-1" then flagRe = "-1:720" end
@@ -210,9 +225,9 @@ local function load_image_from_blob( imgbody )
             flagQu = 30
             logdebug("flagQu is set to 30") 
         end
-        return _self:get_blob()
+        return get_blob()
     end
-    local function get_blob_webp_compatible(_self)
+    local function get_blob_webp_compatible()
         logdebug(ngx.var.http_accept_encoding)
         if ngx.var.webp_compatible == "true" then
             flagCon = "webp"
@@ -223,7 +238,7 @@ local function load_image_from_blob( imgbody )
             end
             logdebug("WEBP ne!!")
         end
-        return _self:get_blob_compatible()
+        return get_blob_compatible()
     end
     ----------/processfunc---------
     local _F = {}
@@ -244,7 +259,11 @@ TYPE_MAP = {
                                     type = "image/jpeg",
                                     getSize = function(s,p)
                                         if not data_img then
-                                            data_img = libjpeg.load_blob(s,true)
+											data_img = {}
+                                            local imgInfo = libjpeg.load_blob(s,true)
+											data_img["w"] = imgInfo.w
+											data_img["h"] = imgInfo.h
+											imgInfo.free()
                                         end
                                         -- logdebug("jpeg lib ne:::")
                                         -- logdebug(jpg[p])

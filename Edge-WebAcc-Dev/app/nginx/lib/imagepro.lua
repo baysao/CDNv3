@@ -17,5 +17,6 @@ if res.status ~= 200 then
 end
 local main = wa.load_image_from_blob(res:read_body())
 http:close()
-ngx.print(main:get_blob_webp_compatible())
+ngx.print(main.get_blob_webp_compatible())
 ngx.exit(200)
+

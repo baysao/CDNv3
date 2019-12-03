@@ -5,6 +5,19 @@ local _M = {
 local ffi = require('ffi')
 local libwebp = require ("resty.libwebp.libwebp")
 
+local free_t = {} --{free1, ...}
+local function free()
+	if not free_t then return end
+	for i = #free_t, 1, -1 do
+		free_t[i]()
+	end
+	free_t = {}
+end
+
+local function finally(func)
+	table.insert(free_t, func)
+end
+
 local decode_config = {
 	bypass_filtering = true,
 	no_fancy_upsampling = true,
@@ -193,8 +206,15 @@ local function load(data,getHeader)
 		compress = compress_options,
 		compressed_data = nil,
 	}
-	img.save = function () return save(img) end
-	img.get_blob = function() return get_blob(img) end
+	
+	finally(function()
+		img.compressed_data = nil
+		ffi.C.free(img.raw_rgba_pixels)
+	end)
+	
+	img.free = free
+	img.save = save
+	img.get_blob = get_blob
 	return img
 end
 

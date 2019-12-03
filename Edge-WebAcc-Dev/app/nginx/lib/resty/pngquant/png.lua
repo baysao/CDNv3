@@ -6,6 +6,19 @@ local ffi = require('ffi')
 local liblodepng = require ("resty.pngquant.liblodepng")
 local libimagequant = require ("resty.pngquant.libimagequant")
 
+local free_t = {} --{free1, ...}
+local function free()
+	if not free_t then return end
+	for i = #free_t, 1, -1 do
+		free_t[i]()
+	end
+	free_t = {}
+end
+
+local function finally(func)
+	table.insert(free_t, func)
+end
+
 local function set_compress_options(attr,options)
 	local optionTable = {
 		max_colors = function (v)
@@ -81,10 +94,11 @@ local function compress(img)
 		libimagequant.liq_result_destroy(quantization_result[0])
 		libimagequant.liq_image_destroy(input_image);
 		libimagequant.liq_attr_destroy(attr);
-		local p = ffi.gc(raw_8bit_pixels,nil)
-		p = nil
-		ffi.C.free(p)
 		liblodepng.lodepng_state_cleanup(state);
+		finally(function()
+			ffi.C.free(output_file_data[0])
+			raw_8bit_pixels = nil
+		end)
 		img.compress_data = return_data
 	else
 		return_data = img.compress_data
@@ -145,8 +159,14 @@ local function load(data,blobData)
 		compress = compress_options,
 		compressed_data = nil,
 	}
-	img.save = function () return save(img) end
-	img.get_blob = function() return get_blob(img) end
+	finally(function()
+		img.compressed_data = nil
+		ffi.C.free(img.raw_rgba_pixels)
+	end)
+	
+	img.free = free
+	img.save = save
+	img.get_blob = get_blob
 	return img
 end
 
