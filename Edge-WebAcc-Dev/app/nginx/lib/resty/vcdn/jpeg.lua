@@ -47,10 +47,9 @@ local function compress(img)
 	img.bmp.w = img.width
 	img.bmp.h = img.height
 	img.bmp.stride = img.stride or (img.width * 4)
-	if img.scaled_width or img.scaled_height then
-		img.decode = {}
-		img.decode.scale_num = img.height
-		img.decode.scale_denom = img.scaled_height
+	if img.scaled_width and img.scaled_height then
+		img.bmp.scaled_width = img.scaled_width
+		img.bmp.scaled_height = img.scaled_height
 	end
 	img.bmp.size = img.bmp.h * img.bmp.stride
 	return libjpeg.save(img)
