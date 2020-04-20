@@ -82,8 +82,10 @@ end
 local function defaultVal(val)
     local valArray = {
         ["generatedPath"] = "/app/edgeconf/",
+        ["generatedLivegwPath"] = "/app/livegwconf/",
         ["akamaiNgxPath"] = "/app/nginx/akamaiNginx",
 		["ngx_path"] = "/app/nginx/",
+		["livegw_path"] = "/app/livegw/",
     }
     return valArray[val]
 end
@@ -109,7 +111,8 @@ end
 
 local function apiCall(scheme,server,port,uri,method,data)
 	local headers = {
-		["content-type"] = "application/json"
+		["content-type"] = "application/json",
+        ["Authorization"] = "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJzeXN0ZW1Adm5nLmNvbS52biIsImV4cCI6MTAwMDAwMTU3NTk1MDk0OSwiaWF0IjoxNTc1OTUwOTQ5fQ.vS57bRChqD0mkiMmBbfrQBXepV65X_iyGFGPaVrGwdyuSOJxQ9I4B4-27EPtQ3N5rKd5fJjeIZI5oEnmYzGt2A"
 	}
 	local httpc = http.new()
 	local res, err = httpc:request_uri(scheme.."://"..server..":"..port..uri,{

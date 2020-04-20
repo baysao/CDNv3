@@ -6,7 +6,7 @@ local res, err = httpc:request({
           path = "/proxy"..uri,
 		  headers = ngx.req.get_headers()
       })
-local defaultQuality = 30
+local defaultQuality = 60
 local defaultSpeed = 10
 
 if res.status ~= 200 then
@@ -66,8 +66,8 @@ local function imgProcess(srcImgType,destImgType,imgBody)
 	else
 		local imgDestObj = require("resty.vcdn."..destImgType)
 		imgCompressed = imgDestObj.compress(img)
-		ngx.header["content-type"] = "image/"..destImgType
 	end
+	ngx.header["content-type"] = "image/"..destImgType
 	img:free()
 	return imgCompressed
 end

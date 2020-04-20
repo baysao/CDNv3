@@ -6,9 +6,11 @@ tune2fs -o discard
 tune2fs -O dir_index
 
 ---------------------------
-lvcreate -i 2 -l 100%FREE -I 16k -n cachedisk lvmdisk
-mkfs.xfs -f -i size=512 -n size=8192 -d su=16k,sw=2
-mount -t xfs -o nodiratime,noatime,logbufs=8,logbsize=256k,inode64 /dev/lvmdisk/cachedisk /cachedisk
+pvcreate /dev/sdb /dev/sdc /dev/sdd /dev/sde /dev/sdf /dev/sdg
+vgcreate cachedisk /dev/sdb /dev/sdc /dev/sdd /dev/sde /dev/sdf /dev/sdg
+lvcreate -i 6 -l 100%FREE -I 64k -n cachedisk cachedisk
+mkfs.xfs -f -i size=512 -n size=8192 -d su=64k,sw=6 /dev/cachedisk/cachedisk
+mount -t xfs -o nodiratime,noatime,logbufs=8,logbsize=256k,inode64 /dev/cachedisk/cachedisk /sfarm
 
 
 ------------------------------
@@ -21,11 +23,13 @@ echo 1 > /proc/sys/vm/zone_reclaim_mode
 echo always > /sys/kernel/mm/transparent_hugepage/enabled
 echo always > /sys/kernel/mm/transparent_hugepage/defrag
 
-devices=(sda sdb)
+#### tam ngung ko tuning cac chi so của disk, truc write_cache
+devices=(sdb sdc sdd sde sdf sdg)
 for dev in "${devices[@]}"
 do
-  echo deadline > /sys/block/${dev}/queue/scheduler
-  echo 4096 > /sys/block/${dev}/queue/nr_requests
-  echo 4096 > /sys/block/${dev}/queue/read_ahead_kb
-  echo 256 > /sys/block/${dev}/queue/max_sectors_kb
+  echo deadline  > /sys/block/${dev}/queue/scheduler
+  echo 100000 > /sys/block/${dev}/queue/nr_requests
+  echo 16530 > /sys/block/${dev}/queue/read_ahead_kb
+  echo 1024 > /sys/block/${dev}/queue/max_sectors_kb
+  #echo write back > /sys/block/${dev}/queue/write_cache # kernel >= 4.7
 done
