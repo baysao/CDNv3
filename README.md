@@ -4,6 +4,12 @@ Configuration and Lua code for a CDN node built on OpenResty (nginx + LuaJIT) an
 It covers three roles: web acceleration at the edge, live-stream ingest (RTMP to HLS with
 automatic ABR), and origin gateways that sit between the edge and customer origins.
 
+I designed and built this node software and wrote all of the commits here. History is
+imported, as of 2026-12-02, from the original 2019 to 2021 repository. Before publishing,
+credentials, server IP addresses, customer hostnames and certificates were removed from
+the whole history: IPs are now documentation addresses (`203.0.113.x`) and hostnames use
+`example.com` / `example.net` / `example.org`.
+
 ## Technology stack
 
 | Layer | Technology |
@@ -102,8 +108,8 @@ Set `lua_package_path` so that it includes `conf.d/conf.d.edge/customer`, and ma
 
 ### TLS keys
 
-Private keys (`*.key`) are **not** in this repository. Place them next to the matching
-certificates before starting nginx:
+Certificates and private keys are **not** in this repository. Place your certificate and key
+at these paths before starting nginx:
 
 - `Edge-WebAcc-Dev/app/nginx/conf.d/ssl/cdncert/priv.key`
 - `Edge-WebAcc-Dev/app/nginx/conf.d.edge/customer/<id>/ssl/<cert-id>/priv.key`

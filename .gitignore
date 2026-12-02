@@ -1,2 +1,5 @@
 # TLS private keys must never be committed
 *.key
+*.pem
+*.crt
+*.key
